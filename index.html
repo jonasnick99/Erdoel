@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erdölverarbeitung in der Raffinerie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow:wght@600;700;800&family=Patrick+Hand&display=swap">
+<style>
+/* VOICE: sachlich und motivierend wie eine echte Einarbeitung in einer Anlage – für 16-Jährige, nicht kindlich
+   IDEA: das Einarbeitungsprotokoll einer Raffinerie: Station für Station wird freigegeben
+   PICTURE: der Destillationsturm im Schnitt, die Fraktionen in ihren echten Farben – oben hell, unten fast schwarz
+   COLOUR and TYPE: Weiß / Nachtbraun, Rohöl-Schwarzbraun als Feld, Stahl, Flammenrot als Akzent; Barlow (Industrie-Beschilderung) + Atkinson Hyperlegible
+   LAYOUT: dunkles Kopfband je Station, darunter Auftrag links und großes Werkzeug rechts; unter 860px gestapelt */
+:root{--bg:#fff;--card:#f4f1ed;--ink:#1c1611;--mut:#5d544c;--line:#ddd5cc;--crude:#221812;--flame:#d63c20;--ok:#157a3c;--bad:#b3261e;--btn:#221812;--btnt:#fff;--f1:#ffe56b;--f2:#f6c22f;--f3:#ec9a2a;--f4:#cf6423;--f5:#8a4118;--f6:#2e1f15;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#16110d;--card:#211a15;--ink:#f2eae1;--mut:#b9ada1;--line:#3d322b;--crude:#2a1f18;--flame:#ff7a5c;--ok:#6fdc9a;--bad:#ff8f86;--btn:#f2eae1;--btnt:#1c1611;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#16110d;--card:#211a15;--ink:#f2eae1;--mut:#b9ada1;--line:#3d322b;--crude:#2a1f18;--flame:#ff7a5c;--ok:#6fdc9a;--bad:#ff8f86;--btn:#f2eae1;--btnt:#1c1611;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Barlow,"Arial Narrow",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .45em}
+p{margin:0 0 .8em}.mut{color:var(--mut)}small,.small{font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border:0;border-radius:10px;background:var(--btn);color:var(--btnt);font:700 17px Barlow,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn.hot{background:var(--flame);color:#fff}.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.btn[disabled]{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
+select,input[type=text],input.num{font:16px "Atkinson Hyperlegible",system-ui,sans-serif;min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
+input.num{width:4.2em;text-align:center}select.ok,input.ok{border-color:var(--ok)}select.bad,input.bad{border-color:var(--bad)}
+input[type=range]{width:100%;height:44px;accent-color:var(--flame)}
+.fb{font-weight:700;min-height:1.4em;margin:.5em 0 0}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:270px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:10px;padding:6px max(2.5vw,10px);background:var(--crude);color:#f2eae1;border-bottom:1px solid #3d322b}
+.brand{flex:none;color:#f2eae1;text-decoration:none;font:800 17px Barlow,sans-serif;padding:6px 4px}
+.steps{display:flex;gap:4px;flex:1;scrollbar-width:none}.steps::-webkit-scrollbar{display:none}
+.steps a{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 10px;border-radius:8px;color:#e6dbd0;text-decoration:none;font:600 15px Barlow,sans-serif}
+.steps a b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #a99a8c;font-size:13px}
+.steps a.done b{background:#6fdc9a;color:#0f2a19;box-shadow:none}
+.steps a[aria-current=page]{background:#f2eae1;color:#221812}.steps a[aria-current=page] b{box-shadow:inset 0 0 0 1.5px #221812}
+.prog{flex:none;font:700 15px Barlow,sans-serif;color:#cfc2b5}
+@media(max-width:1320px){.brand{display:none}}@media(max-width:700px){.prog{display:none}}
+</style>
+<nav class="top" aria-label="Stationen">
+  <a class="brand" href="#start">Raffinerie · Einarbeitung</a>
+  <div class="steps scroll" id="steps">
+    <a href="#station-1" data-v="station-1"><b>1</b>Rohöl</a>
+    <a href="#station-2" data-v="station-2"><b>2</b>Siedetemperatur</a>
+    <a href="#station-3" data-v="station-3"><b>3</b>Turm</a>
+    <a href="#station-4" data-v="station-4"><b>4</b>Glockenboden</a>
+    <a href="#station-5" data-v="station-5"><b>5</b>Vakuum</a>
+    <a href="#station-6" data-v="station-6"><b>6</b>Bedarf</a>
+    <a href="#station-7" data-v="station-7"><b>7</b>Cracken</a>
+    <a href="#station-8" data-v="station-8"><b>8</b>Test</a>
+    <a href="#heft" data-v="heft"><b><svg viewBox="0 0 64 64" width="13" height="13" aria-hidden="true"><path d="M12 52 L16 38 L44 10 L54 20 L26 48 Z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg></b>Hefteintrag</a>
+  </div>
+  <span class="prog" id="prog">0 von 8 freigegeben</span>
+</nav>
+
+<!-- ================= START ================= -->
+<style>
+.hero{background:var(--crude);color:#f2eae1}
+.hero .band{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(26px,4vw,56px)}
+.hero h1{font-size:clamp(38px,5.4vw,58px);font-weight:800;color:#fff}
+.hero .lead{font-size:19px;max-width:36em;color:#e6dbd0}
+.kick{font:700 16px Barlow,sans-serif;color:var(--f2);margin:0 0 .6em}
+.hero .tw{max-width:400px;justify-self:center;width:100%}
+.hero .tw svg{width:100%;height:auto;display:block}
+.namerow{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:18px 0 6px}
+.namerow label{display:grid;gap:4px;font-weight:700;color:#e6dbd0}
+.namerow input{background:#fff;color:#1c1611;border-color:#fff;width:min(280px,100%)}
+.sched{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:40px}
+.sched li{display:grid;grid-template-columns:4.2em 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.sched time{font:700 20px Barlow,sans-serif;color:var(--flame);white-space:nowrap}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 32px;margin-top:26px}
+.how h3{font-size:21px;margin-bottom:.25em}
+@media(max-width:860px){.hero .band{grid-template-columns:1fr}.hero .tw{max-width:330px}}
+</style>
+<section id="start" class="view">
+  <div class="hero">
+    <div class="band">
+      <div>
+        <p class="kick">Chemie Klasse 10 · Kohlenwasserstoffe</p>
+        <h1>Vom Rohöl zum Benzin</h1>
+        <p class="lead">Dein erster Tag in einer Raffinerie. Die größte Kraftstoffraffinerie Deutschlands steht gar nicht weit von hier – in Karlsruhe. Dort werden jedes Jahr rund 14 Millionen Tonnen Rohöl verarbeitet. Bevor du in die Leitwarte darfst, arbeitest du dich in acht Stationen ein. Jede Station wird freigegeben, sobald du ihre Aufgaben gelöst hast.</p>
+        <div class="namerow">
+          <label for="nm">Dein Name (für das Protokoll)<input id="nm" type="text" autocomplete="off" placeholder="Vorname Nachname"></label>
+          <a class="btn hot" href="#station-1">Einarbeitung starten →</a>
+        </div>
+      </div>
+      <div class="tw" id="heroTower" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 style="font-size:32px">Ablauf – 90 Minuten</h2>
+    <ol class="sched">
+      <li><time>5 min</time><span><b>1 · Rohöl</b> – Was kommt in der Raffinerie an?</span></li>
+      <li><time>10 min</time><span><b>2 · Siedetemperatur</b> – Kettenlänge und Van-der-Waals-Kräfte</span></li>
+      <li><time>14 min</time><span><b>3 · Destillationsturm</b> – Fraktionen trennen und zuordnen</span></li>
+      <li><time>11 min</time><span><b>4 · Glockenboden</b> – So funktioniert ein Zwischenboden</span></li>
+      <li><time>9 min</time><span><b>5 · Vakuumdestillation</b> – Warum Unterdruck?</span></li>
+      <li><time>5 min</time><span><b>6 · Angebot und Bedarf</b> – Reicht das Benzin?</span></li>
+      <li><time>13 min</time><span><b>7 · Cracken</b> – Lange Moleküle spalten</span></li>
+      <li><time>10 min</time><span><b>8 · Abschlusstest</b> – Physikalisch oder chemisch?</span></li>
+      <li><time>13 min</time><span><b>Hefteintrag</b> – Übertragen und Protokoll zeigen</span></li>
+    </ol>
+    <div class="how">
+      <div><h3>Lesen, ausprobieren, prüfen</h3><p class="mut">Jede Station hat ein Werkzeug zum Ausprobieren und Aufgaben mit Sofort-Rückmeldung. Bei ✗ einfach noch einmal überlegen – Fehler kosten nichts.</p></div>
+      <div><h3>Mitdenken statt raten</h3><p class="mut">Lies die Rückmeldungen auch bei falschen Antworten. Dort steht, warum etwas nicht stimmt.</p></div>
+      <div><h3>Material</h3><p class="mut">Schulbuch S. 280/281 zum Nachlesen, dein Heft, ggf. das Arbeitsblatt „Trennung von Rohöl im Destillationsturm“.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= gemeinsame Stationsteile ================= -->
+<style>
+.sh{background:var(--crude);color:#f2eae1}
+.sh .band{display:flex;gap:clamp(14px,3vw,30px);align-items:center;padding-block:clamp(18px,3vw,34px)}
+.sn{flex:none;font:800 clamp(56px,8vw,92px)/.9 Barlow,sans-serif;color:var(--c,var(--f2))}
+.sh h2{font-size:clamp(30px,4.2vw,46px);font-weight:800;color:#fff;margin-bottom:.2em}
+.sh .meta{font:600 16px Barlow,sans-serif;color:#cfc2b5;margin:0 0 .3em}
+.sh .goal{color:#e6dbd0;margin:0;max-width:52em}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(22px,3.5vw,48px);align-items:start}
+.g2.wide{grid-template-columns:minmax(0,.75fr) minmax(0,1.45fr)}.g2.hg{grid-template-columns:minmax(0,1.45fr) minmax(0,.8fr)}
+@media(max-width:860px){.g2,.g2.wide,.g2.hg{grid-template-columns:minmax(0,1fr)}}
+.tool{background:var(--card);border-radius:16px;padding:clamp(14px,2vw,22px)}
+.tool h3{font-size:22px}
+.task{border-top:2px solid var(--line);padding:18px 0 8px}
+.task h3{font-size:21px;margin-bottom:.35em}.task h3 .op{font:600 15px "Atkinson Hyperlegible",sans-serif;color:var(--mut);margin-left:6px}
+.info{font-size:17px}.info b{font-weight:700}
+.know{background:var(--card);border-radius:12px;padding:12px 16px;margin:14px 0}.know h4{font:700 17px Barlow,sans-serif;margin:0 0 .2em}
+.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.sent{line-height:2.9;margin:4px 0}.sent select,.sent input{vertical-align:middle;margin:2px 0}
+.op{font:600 15px "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--mut);margin-left:6px}
+.opt{display:block;width:100%;text-align:left;min-height:46px;margin:8px 0;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.4 "Atkinson Hyperlegible",sans-serif;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}.opt.bad{border-color:var(--bad)}
+.opt.ok::before{content:"✓ ";font-weight:700;color:var(--ok)}.opt.bad::before{content:"✗ ";font-weight:700;color:var(--bad)}
+.next{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border-top:2px solid var(--line);margin-top:22px;padding-top:18px}
+.status{margin:0;font-weight:700}.status.done{color:var(--ok)}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font:700 15px Barlow,sans-serif;white-space:nowrap}
+.sl{list-style:none;padding:0;margin:8px 0}
+.sl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sl li.ok>span:first-child::before{content:"✓ ";color:var(--ok);font-weight:700}.sl li.bad>span:first-child::before{content:"✗ ";color:var(--bad);font-weight:700}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.seg button{min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.seg button.on{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+@media(max-width:560px){.sl li{grid-template-columns:1fr}}
+</style>
+
+<!-- ================= STATION 1 ================= -->
+<style>
+#tank{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:8px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.log{min-height:3.2em;font-size:16px;margin:8px 0}
+</style>
+<section id="station-1" class="view" hidden>
+  <header class="sh" style="--c:var(--f1)"><div class="band"><span class="sn">1</span><div>
+    <p class="meta">Station 1 · ca. 5 Minuten · Buch S. 280</p>
+    <h2>Rohöl – was in der Raffinerie ankommt</h2>
+    <p class="goal">Ziel: Du kannst beschreiben, woraus Rohöl besteht und wie es vor der Destillation vorbereitet wird.</p>
+  </div></div></header>
+  <div class="band g2">
+    <div>
+      <div class="info">
+        <p>Das aus der Erde geförderte, noch unbehandelte Erdöl heißt <b>Rohöl</b>. Es ist ein Gemisch aus mehreren hundert verschiedenen <b>Kohlenwasserstoffen</b> – Molekülen, die nur aus Kohlenstoff- und Wasserstoff-Atomen bestehen. Manche haben kurze Ketten mit 1 bis 4 C-Atomen, andere sehr lange mit über 40.</p>
+        <p>Dazu kommen Verunreinigungen: Sand, Wasser mit gelöstem Salz und Schwefelverbindungen. Bevor das Rohöl getrennt werden kann, wird es in der Raffinerie vorbehandelt. Probiere es rechts aus.</p>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 1 <span class="op">ergänzen</span></h3>
+        <div class="chkbox" data-k="1b" data-ok="Genau – und weil es ein Gemisch ist, kann man es trennen.">
+          <p class="sent">Rohöl ist ein <select data-a="Gemisch" data-o="Reinstoff|Gemisch|Element" aria-label="Lücke 1"></select> aus vielen verschiedenen <select data-a="Kohlenwasserstoffen" data-o="Kohlenhydraten|Kohlenwasserstoffen|Metallen" aria-label="Lücke 2"></select>.</p>
+          <button class="btn chk">Prüfen</button><p class="fb" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 2 <span class="op">begründen</span></h3>
+        <p>Warum muss das Salz vor der Destillation entfernt werden?</p>
+        <div id="mc1c"></div>
+      </div>
+      <div class="know"><h4>Gut zu wissen</h4><p style="margin:0">Schwefelverbindungen werden größtenteils erst <i>nach</i> der Destillation aus den einzelnen Fraktionen entfernt (Entschwefelung). Sonst entstünde beim Verbrennen von Benzin oder Heizöl Schwefeldioxid – ein Schadstoff, der zu saurem Regen führt.</p></div>
+    </div>
+    <div class="tool">
+      <h3>Vorbehandlung im Tanklager</h3>
+      <svg id="tank" viewBox="0 0 320 214" role="img" aria-label="Tank mit Rohöl, Sand, Salz und Wasser">
+        <path d="M262 182 V202 H316" fill="none" stroke="#8f9aa4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="18" y="14" width="284" height="172" rx="16" fill="#2f2219" stroke="#8f9aa4" stroke-width="4"/>
+        <path d="M24 40 Q90 30 160 40 T296 40" fill="none" stroke="#4a3527" stroke-width="3"/>
+        <g id="pSand"></g><g id="pSalt"></g><g id="pWater"></g>
+      </svg>
+      <div class="legend"><span><i style="background:#e0b872"></i>Sand</span><span><i style="background:#fff;border-radius:2px;box-shadow:0 0 0 1px #8f9aa4"></i>Salzkristalle</span><span><i style="background:#6db6e6"></i>Wasser</span></div>
+      <div class="line"><button class="btn" id="bSand">1 · Entsanden</button><button class="btn" id="bSalt" disabled>2 · Entsalzen</button></div>
+      <p class="log" id="log1" aria-live="polite">Im Tank: Rohöl mit Sand und Salz. Starte mit Schritt 1.</p>
+    </div>
+  </div>
+  <div class="band" style="padding-top:0"><div class="next"><p class="status" id="st1"></p><a class="btn" href="#station-2">Weiter: Station 2 →</a></div></div>
+</section>
+
+<!-- ================= STATION 2 ================= -->
+<style>
+.mol{width:100%;height:auto;display:block;max-height:190px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:10px 0}
+.readout div{display:grid}.readout span{font-size:14px;color:var(--mut)}.readout b{font:800 clamp(24px,3vw,32px)/1.1 Barlow,sans-serif;white-space:nowrap}
+.nm{font:800 26px Barlow,sans-serif;margin:0}
+.cnt{font-weight:700}
+#fig2{min-height:280px;margin-top:10px}
+</style>
+<section id="station-2" class="view" hidden>
+  <header class="sh" style="--c:var(--f2)"><div class="band"><span class="sn">2</span><div>
+    <p class="meta">Station 2 · ca. 10 Minuten · Buch S. 280</p>
+    <h2>Kettenlänge und Siedetemperatur</h2>
+    <p class="goal">Ziel: Du kannst den Zusammenhang zwischen Molekülgröße und Siedetemperatur mit Van-der-Waals-Kräften erklären.</p>
+  </div></div></header>
+  <div class="band g2">
+    <div>
+      <div class="info">
+        <p>Die Alkane bilden eine <b>homologe Reihe</b>: Jedes Molekül hat eine CH<sub>2</sub>-Gruppe mehr als das vorherige. Ihre allgemeine Summenformel lautet <b>C<sub>n</sub>H<sub>2n+2</sub></b>.</p>
+        <p>Damit Rohöl im Destillationsturm getrennt werden kann, müssen sich seine Bestandteile in einer Eigenschaft unterscheiden. Untersuche rechts mit dem Regler mindestens <b>8 verschiedene Kettenlängen</b>.</p>
+        <p class="cnt" id="cnt2">Untersucht: 0 von 8</p>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 1 <span class="op">Regel formulieren</span></h3>
+        <div class="chkbox" data-k="2b" data-ok="Richtig. Genau diesen Unterschied nutzt der Destillationsturm.">
+          <p class="sent">Je <select data-a="länger" data-o="länger|kürzer" aria-label="länger oder kürzer"></select> die Kohlenstoffkette, desto <select data-a="höher" data-o="höher|niedriger" aria-label="höher oder niedriger"></select> ist die Siedetemperatur.</p>
+          <p class="sent">Moleküle mit <select data-a="kurzen" data-o="kurzen|langen" aria-label="kurzen oder langen"></select> Ketten bleiben am längsten gasförmig und steigen im Turm am höchsten.</p>
+          <button class="btn chk">Prüfen</button><p class="fb" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 2 <span class="op">Formeln aufstellen</span></h3>
+        <div class="chkbox" data-k="2c" data-ok="Stark – mit C&#8345;H&#8322;&#8345;&#8330;&#8322; kannst du jede Alkan-Formel aufstellen.">
+          <p class="sent">Nonan hat 9 C-Atome: C<sub>9</sub>H&#8202;<input class="num" inputmode="numeric" data-a="20" aria-label="Anzahl H-Atome im Nonan"></p>
+          <p class="sent">Ein Alkan hat 34 H-Atome. Es hat <input class="num" inputmode="numeric" data-a="16" aria-label="Anzahl C-Atome"> C-Atome.</p>
+          <button class="btn chk">Prüfen</button><p class="fb" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 3 <span class="op">erklären</span></h3>
+        <p>Warum sieden langkettige Alkane erst bei höheren Temperaturen? Achte auf die gestrichelten Linien in der Abbildung.</p>
+        <div id="mc2d"></div>
+      </div>
+    </div>
+    <div class="tool">
+      <label for="n2"><b>Anzahl der C-Atome: <span id="nv2">1</span></b></label>
+      <input type="range" id="n2" min="1" max="30" value="1">
+      <p class="nm" id="mn2">Methan</p>
+      <svg class="mol" id="mol2" viewBox="0 0 240 158" role="img" aria-label="Zwei Alkan-Moleküle mit Van-der-Waals-Kräften"></svg>
+      <p class="small mut" style="margin:2px 0 0">Zwei gleiche Moleküle nebeneinander. Gestrichelt: Van-der-Waals-Kräfte zwischen ihnen.</p>
+      <div class="readout">
+        <div><span>Summenformel</span><b id="fo2">CH<sub>4</sub></b></div>
+        <div><span>Siedetemperatur</span><b id="bp2">−162 °C</b></div>
+        <div><span>Zustand bei 20 °C</span><b id="ag2">gasförmig</b></div>
+      </div>
+      <p style="margin:0">Landet im Turm ungefähr bei: <span class="chip" id="fr2">Gase</span></p>
+      <div class="fig" id="fig2"><svg id="ch2" aria-label="Diagramm Siedetemperatur gegen Anzahl der C-Atome"></svg></div>
+      <p class="small mut" style="margin:4px 0 0">Siedetemperaturen der unverzweigten Alkane (Literaturwerte, gerundet). Farbige Bänder: ungefähre Fraktionen – in Wirklichkeit überlappen sie.</p>
+    </div>
+  </div>
+  <div class="band" style="padding-top:0"><div class="next"><p class="status" id="st2"></p><a class="btn" href="#station-3">Weiter: Station 3 →</a></div></div>
+</section>
+
+<!-- ================= STATION 3 ================= -->
+<style>
+.tw3{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}
+.tw3 svg{width:100%;height:auto;display:block}
+@media(max-width:600px){.tw3{grid-template-columns:minmax(0,1fr)}.tw3 svg{max-width:300px;margin:0 auto}}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px;min-height:46px}
+.card{min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 15px/1.25 Barlow,sans-serif;text-align:left;cursor:pointer}
+.card.on{border-color:var(--flame);box-shadow:0 0 0 3px color-mix(in srgb,var(--flame) 30%,transparent)}
+.slots{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.slots li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center}
+.badge{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font:800 16px Barlow,sans-serif;box-shadow:inset 0 0 0 2px var(--mut)}
+.slot{min-height:46px;padding:8px 12px;border:2px dashed var(--line);border-radius:10px;background:transparent;color:var(--mut);font:600 15px/1.25 Barlow,sans-serif;text-align:left;cursor:pointer}
+.slot.full{border-style:solid;color:var(--ink);background:var(--bg)}.slot.ok{border-color:var(--ok)}.slot.bad{border-color:var(--bad)}
+.slot.ok::after{content:"  ✓";color:var(--ok)}.slot.bad::after{content:"  ✗";color:var(--bad)}
+.slots.hint .slot:not(.full){border-color:var(--flame);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{font:700 15px Barlow,sans-serif}
+td select{width:100%}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px #0003}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.4em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.4em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+</style>
+<section id="station-3" class="view" hidden>
+  <header class="sh" style="--c:var(--f3)"><div class="band"><span class="sn">3</span><div>
+    <p class="meta">Station 3 · ca. 14 Minuten · Buch S. 280 · Arbeitsblatt Aufgabe 1</p>
+    <h2>Der Destillationsturm</h2>
+    <p class="goal">Ziel: Du kannst erläutern, wie Rohöl in Fraktionen getrennt wird, und jede Fraktion mit Siedebereich, Kettenlänge und Verwendung nennen.</p>
+  </div></div></header>
+  <div class="band g2 wide">
+    <div>
+      <div class="info">
+        <p>Im <b>Röhrenofen</b> wird das vorbehandelte Rohöl auf etwa 370 °C erhitzt. Ein großer Teil verdampft. Das Gemisch aus Dampf und Flüssigkeit strömt unten in den bis zu 50 m hohen <b>Destillationsturm</b>.</p>
+        <p>Im Turm wird es nach oben hin immer kühler. Jeder Stoff kondensiert auf dem Boden, auf dem die Temperatur unter seine Siedetemperatur fällt. Dort wird er abgezogen. Was gar nicht verdampft, sammelt sich unten als <b>Rückstand</b>.</p>
+        <p>Starte rechts den Ofen und beobachte, wo die Dämpfe kondensieren.</p>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 1 <span class="op">begründen</span></h3>
+        <p>Warum werden Benzine weiter oben abgezogen als Dieselöl?</p>
+        <div id="mc3c"></div>
+      </div>
+    </div>
+    <div class="tool">
+      <div class="tw3">
+        <div><div id="tower3"></div><div class="line" style="justify-content:center"><button class="btn hot" id="run3">Röhrenofen starten</button></div></div>
+        <div>
+          <h3>Aufgabe 2 <span class="op">zuordnen</span></h3>
+          <p class="small">Tippe zuerst ein Kärtchen an, dann den passenden Ausgang A–F. Tippe einen belegten Ausgang an, um ihn zu leeren.</p>
+          <div class="pool" id="pool3"></div>
+          <ol class="slots" id="slots3"></ol>
+          <div class="line"><button class="btn" id="chk3">Zuordnung prüfen</button></div>
+          <p class="fb" id="fb3" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="band" style="padding-top:0">
+    <div class="task" id="t3b">
+      <h3>Aufgabe 3 <span class="op">Steckbriefe der Fraktionen</span></h3>
+      <p id="t3lock" class="mut">Wird freigeschaltet, sobald Aufgabe 2 richtig gelöst ist.</p>
+      <div class="chkbox" id="box3b" data-k="3b" data-ok="Alle Steckbriefe stimmen. Diese Tabelle gehört später in dein Heft (oder aufs Arbeitsblatt)." hidden>
+        <div class="scroll"><table class="stack"><thead><tr><th>Fraktion</th><th>Siedebereich</th><th>C-Atome je Molekül</th><th>Verwendung</th></tr></thead><tbody id="tb3"></tbody></table></div>
+        <button class="btn chk" style="margin-top:10px">Steckbriefe prüfen</button><p class="fb" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="next"><p class="status" id="st3"></p><a class="btn" href="#station-4">Weiter: Station 4 →</a></div>
+  </div>
+</section>
+
+<!-- ================= STATION 4 ================= -->
+<style>
+#gb{width:100%;height:auto;display:block}
+#gb .st{transition:opacity .5s}
+#gb .bub{animation:bub 1.6s ease-in infinite}
+@keyframes bub{0%{transform:translateY(8px);opacity:0}30%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+#gb .flow{stroke-dasharray:10 8;animation:flow .9s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.stepnav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.stepcap{font-size:18px;min-height:4.8em;margin:10px 0 0}
+.stepcap b{font-family:Barlow,sans-serif}
+.ord{list-style:none;padding:0;margin:8px 0;counter-reset:o}
+.ord li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ord li::before{counter-increment:o;content:counter(o);font:800 18px Barlow,sans-serif;color:var(--mut);width:1.2em}
+.ord li.ok span{color:var(--ok)}.ord li.bad span{color:var(--bad)}
+.ord .mv{display:flex;gap:4px}.ord .mv button{width:44px;height:44px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.lab4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 16px}
+.lab4 label{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;font:800 18px Barlow,sans-serif}
+</style>
+<section id="station-4" class="view" hidden>
+  <header class="sh" style="--c:var(--f3)"><div class="band"><span class="sn">4</span><div>
+    <p class="meta">Station 4 · ca. 11 Minuten · Buch S. 280 · Arbeitsblatt Aufgabe 2</p>
+    <h2>Der Glockenboden</h2>
+    <p class="goal">Ziel: Du kannst beschreiben, wie die Fraktionen mithilfe der Glockenböden getrennt werden, und den Begriff Fraktion definieren.</p>
+  </div></div></header>
+  <div class="band g2">
+    <div class="tool">
+      <h3>Schnitt durch einen Boden</h3>
+      <svg id="gb" viewBox="0 0 420 300" role="img" aria-label="Schnitt durch einen Glockenboden mit vier nummerierten Bauteilen">
+        <defs>
+          <marker id="aR" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d63c20"/></marker>
+          <marker id="aY" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9ab00"/></marker>
+          <marker id="aA" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c97c1a"/></marker>
+        </defs>
+        <path d="M53 150 H190 V190 H53Z M250 150 H399 V190 H250Z" fill="#e8a13a" opacity=".85"/>
+        <path d="M18 0 V300 M402 0 V300" stroke="#8f9aa4" stroke-width="6"/>
+        <path d="M50 190 H190 M250 190 H399" stroke="#8f9aa4" stroke-width="10"/>
+        <path d="M22 300 V140 M50 300 V153" stroke="#8f9aa4" stroke-width="5"/>
+        <path d="M190 195 V138 M250 195 V138" stroke="#8f9aa4" stroke-width="6"/>
+        <path d="M168 170 V112 Q168 98 182 98 H258 Q272 98 272 112 V170" fill="none" stroke="#6d7882" stroke-width="7"/>
+        <text x="396" y="20" text-anchor="end" class="gbt">kühler</text><text x="396" y="292" text-anchor="end" class="gbt">wärmer</text>
+        <g id="g1" class="st"><path d="M208 292 V132 M232 292 V132" stroke="#d63c20" stroke-width="4" fill="none" marker-end="url(#aR)"/></g>
+        <g id="g2" class="st"><path d="M206 126 Q206 110 192 110 Q179 110 179 124 V166 M234 126 Q234 110 248 110 Q261 110 261 124 V166" stroke="#d63c20" stroke-width="4" fill="none" marker-end="url(#aR)"/></g>
+        <g id="g3" class="st" fill="none" stroke="#d63c20" stroke-width="2.5">
+          <circle class="bub" cx="158" cy="170" r="4"/><circle class="bub" cx="146" cy="176" r="3" style="animation-delay:.5s"/><circle class="bub" cx="135" cy="168" r="3.5" style="animation-delay:1s"/>
+          <circle class="bub" cx="282" cy="170" r="4" style="animation-delay:.3s"/><circle class="bub" cx="294" cy="176" r="3" style="animation-delay:.8s"/><circle class="bub" cx="306" cy="168" r="3.5" style="animation-delay:1.2s"/>
+        </g>
+        <g id="g4" class="st"><path d="M120 146 V34 M300 146 V34" stroke="#d9ab00" stroke-width="4" fill="none" marker-end="url(#aY)"/></g>
+        <g id="g5" class="st"><path d="M66 151 Q50 147 36 160 V290" class="flow" stroke="#c97c1a" stroke-width="6" fill="none" marker-end="url(#aA)"/></g>
+        <g class="mk">
+          <path d="M318 232 L254 198" stroke="var(--ink)" stroke-width="1.5"/><circle cx="330" cy="236" r="14"/><text x="330" y="242">1</text>
+          <path d="M220 74 V95" stroke="var(--ink)" stroke-width="1.5"/><circle cx="220" cy="60" r="14"/><text x="220" y="66">2</text>
+          <path d="M352 132 V158" stroke="var(--ink)" stroke-width="1.5"/><circle cx="352" cy="118" r="14"/><text x="352" y="124">3</text>
+          <path d="M88 252 H54" stroke="var(--ink)" stroke-width="1.5"/><circle cx="102" cy="252" r="14"/><text x="102" y="258">4</text>
+        </g>
+      </svg>
+      <p class="stepcap" id="cap4" aria-live="polite"></p>
+      <div class="stepnav"><button class="btn ghost" id="prev4">← Zurück</button><span id="sc4" class="mut"></span><button class="btn" id="next4">Weiter →</button></div>
+    </div>
+    <div>
+      <div class="task" style="border-top:0;padding-top:0">
+        <h3>Aufgabe 1 <span class="op">beschriften</span></h3>
+        <div class="chkbox" data-k="4a" data-ok="Alle Bauteile richtig benannt.">
+          <div class="lab4">
+            <label>1 <select data-a="Öffnung im Boden" data-o="glockenförmige Abdeckung|Öffnung im Boden|kondensierte Flüssigkeit|Überlaufrohr zum unteren Boden"></select></label>
+            <label>2 <select data-a="glockenförmige Abdeckung" data-o="glockenförmige Abdeckung|Öffnung im Boden|kondensierte Flüssigkeit|Überlaufrohr zum unteren Boden"></select></label>
+            <label>3 <select data-a="kondensierte Flüssigkeit" data-o="glockenförmige Abdeckung|Öffnung im Boden|kondensierte Flüssigkeit|Überlaufrohr zum unteren Boden"></select></label>
+            <label>4 <select data-a="Überlaufrohr zum unteren Boden" data-o="glockenförmige Abdeckung|Öffnung im Boden|kondensierte Flüssigkeit|Überlaufrohr zum unteren Boden"></select></label>
+          </div>
+          <button class="btn chk" style="margin-top:10px">Prüfen</button><p class="fb" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 2 <span class="op">beschreiben</span></h3>
+        <p>Bringe die Sätze mit den Pfeilen in die richtige Reihenfolge. Daraus entsteht die Beschreibung, wie die Fraktionen mithilfe der Glockenböden getrennt werden.</p>
+        <ol class="ord" id="ord4"></ol>
+        <button class="btn" id="chk4b">Reihenfolge prüfen</button><p class="fb" id="fb4b" aria-live="polite"></p>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 3 <span class="op">definieren</span></h3>
+        <div class="chkbox" data-k="4c" data-ok="Das ist die Definition – sie kommt in den Hefteintrag.">
+          <p class="sent">Eine <b>Fraktion</b> ist ein <select data-a="Stoffgemisch" data-o="Reinstoff|Stoffgemisch|Molekül"></select> aus Stoffen mit ähnlichen <select data-a="Siedetemperaturen" data-o="Farben|Dichten|Siedetemperaturen"></select>.</p>
+          <p>Man erhält auf einem Boden keinen Reinstoff, weil …</p>
+          <p class="sent"><select data-a="die Siedetemperaturen vieler Stoffe im Rohöl sehr dicht beieinanderliegen." data-o="die Glocken die Stoffe absichtlich vermischen.|die Siedetemperaturen vieler Stoffe im Rohöl sehr dicht beieinanderliegen.|Reinstoffe nicht kondensieren können." style="width:100%"></select></p>
+          <button class="btn chk">Prüfen</button><p class="fb" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="band" style="padding-top:0"><div class="next"><p class="status" id="st4"></p><a class="btn" href="#station-5">Weiter: Station 5 →</a></div></div>
+</section>
+<style>.gbt{font:600 13px Barlow,sans-serif;fill:var(--mut)}#gb .mk circle{fill:var(--bg);stroke:var(--ink);stroke-width:2}#gb .mk text{font:800 15px Barlow,sans-serif;fill:var(--ink);text-anchor:middle}</style>
+
+<!-- ================= STATION 5 ================= -->
+<style>
+.vread{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 20px}
+.vread span{display:block;font-size:14px;color:var(--mut)}.vread b{font:800 clamp(30px,4vw,44px)/1.05 Barlow,sans-serif;white-space:nowrap}
+.vread small{display:block;color:var(--mut);min-height:1.3em}
+.rlab{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.meter{position:relative;height:30px;border-radius:8px;background:linear-gradient(90deg,#ffe56b,#ec9a2a 55%,#cf6423);margin:22px 0 4px}
+.meter .zone{position:absolute;left:66.67%;right:0;top:0;bottom:0;border-radius:0 8px 8px 0;background:repeating-linear-gradient(135deg,#b3261e 0 8px,#7a1712 8px 16px)}
+.meter .gl5{position:absolute;left:58.33%;top:0;bottom:0;border-left:2px dashed #1c1611}
+.meter .zl{position:absolute;left:68%;top:-21px;font:700 13px Barlow,sans-serif;color:var(--bad)}
+.meter .mark{position:absolute;top:-8px;bottom:-8px;width:6px;margin-left:-3px;border-radius:3px;background:var(--ink);transition:left .15s}
+.mt{position:relative;height:20px;font-size:13px;color:var(--mut)}.mt span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.vstat{font-weight:700;font-size:18px;min-height:2.8em;margin:12px 0 4px}
+.prods{display:grid;gap:8px}.prods label{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;align-items:center;font-weight:700}
+@media(max-width:520px){.prods label{grid-template-columns:1fr}}
+</style>
+<section id="station-5" class="view" hidden>
+  <header class="sh" style="--c:var(--f4)"><div class="band"><span class="sn">5</span><div>
+    <p class="meta">Station 5 · ca. 9 Minuten · Hefteintrag Teil 2</p>
+    <h2>Vakuumdestillation</h2>
+    <p class="goal">Ziel: Du kannst erklären, warum der Rückstand bei Unterdruck noch einmal destilliert wird.</p>
+  </div></div></header>
+  <div class="band g2">
+    <div>
+      <div class="info">
+        <p>Unten im Turm bleibt der <b>Rückstand</b> zurück: Moleküle mit sehr langen Ketten. Bei Normaldruck (1013 mbar) sieden sie erst bei etwa <b>500 °C</b>.</p>
+        <p>Das Problem: Ab etwa <b>400 °C</b> beginnen die langen Moleküle, sich zu <b>zersetzen</b>. Sie zerbrechen unkontrolliert, und es bildet sich fester Kohlenstoff (Koks). Die wertvollen Schmieröle wären verloren.</p>
+        <p>Die Lösung kennst du vom Kochen in den Bergen: Auf der Zugspitze ist der Luftdruck niedriger – Wasser siedet dort schon bei etwa 90 °C. Senke rechts den Druck, bis der Rückstand <b>unter 350 °C</b> siedet.</p>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 1 <span class="op">erläutern</span></h3>
+        <p>Warum wird der Rückstand bei Unterdruck destilliert?</p>
+        <div id="mc5b"></div>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 2 <span class="op">zuordnen</span></h3>
+        <p>Bei der Vakuumdestillation entstehen weitere Fraktionen. Ordne jeder ein Beispiel zu.</p>
+        <div class="chkbox prods" data-k="5c" data-ok="Richtig – das sind die vier Produkte der Vakuumdestillation.">
+          <label>leichtes Schmieröl <select data-a="Fahrradöl, Nähmaschinenöl" data-o="Getriebeöl|Fahrradöl, Nähmaschinenöl|Bitumen, Teer|Motoröl"></select></label>
+          <label>mittleres Schmieröl <select data-a="Motoröl" data-o="Getriebeöl|Fahrradöl, Nähmaschinenöl|Bitumen, Teer|Motoröl"></select></label>
+          <label>schweres Schmieröl <select data-a="Getriebeöl" data-o="Getriebeöl|Fahrradöl, Nähmaschinenöl|Bitumen, Teer|Motoröl"></select></label>
+          <label>Rückstand <select data-a="Bitumen, Teer" data-o="Getriebeöl|Fahrradöl, Nähmaschinenöl|Bitumen, Teer|Motoröl"></select></label>
+          <div><button class="btn chk">Prüfen</button><p class="fb" aria-live="polite"></p></div>
+        </div>
+      </div>
+    </div>
+    <div class="tool">
+      <h3>Druck in der Vakuumkolonne</h3>
+      <div class="vread">
+        <div><span>Druck</span><b id="pv5">1013 mbar</b><small id="pn5">Normaldruck</small></div>
+        <div><span>Siedetemperatur des Rückstands</span><b id="tv5">500 °C</b><small>Modellrechnung, gerundet</small></div>
+      </div>
+      <label for="pr5" class="small" style="display:block;margin-top:12px;font-weight:700">Druck einstellen</label>
+      <input type="range" id="pr5" min="0" max="1000" value="1000">
+      <div class="rlab"><span>← weniger Druck (20 mbar)</span><span>Normaldruck →</span></div>
+      <div class="meter" aria-hidden="true"><div class="zone"></div><div class="gl5"></div><span class="zl">Zersetzung</span><div class="mark" id="mk5" style="left:83.3%"></div></div>
+      <div class="mt" aria-hidden="true"><span style="left:0;transform:none">0 °C</span><span style="left:33.3%">200 °C</span><span style="left:58.3%">350 °C</span><span style="left:83.3%">500 °C</span><span style="right:0;left:auto;transform:none">600 °C</span></div>
+      <p class="vstat" id="vs5" aria-live="polite"></p>
+      <p class="small mut" id="wv5"></p>
+    </div>
+  </div>
+  <div class="band" style="padding-top:0"><div class="next"><p class="status" id="st5"></p><a class="btn" href="#station-6">Weiter: Station 6 →</a></div></div>
+</section>
+
+<!-- ================= STATION 6 ================= -->
+<style>
+.est{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.est b{font:800 40px Barlow,sans-serif;min-width:3.2em}
+.brow{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.brow .nm6{font-weight:700;grid-row:span 2}
+.bar{position:relative;height:26px;border-radius:6px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .9s}
+.bar span{position:absolute;left:8px;top:2px;font:700 14px Barlow,sans-serif;color:#1c1611}
+.bar.d i{background:var(--f3)}.bar.b i{background:repeating-linear-gradient(135deg,#55626d 0 6px,#6f7d88 6px 12px)}.bar.b span{color:#fff}
+.key6{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px 0}.key6 i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.cb{display:flex;align-items:center;gap:10px;min-height:44px;font-size:17px}.cb input{width:22px;height:22px;accent-color:var(--flame)}
+@media(max-width:520px){.brow{grid-template-columns:1fr}.brow .nm6{grid-row:auto}}
+</style>
+<section id="station-6" class="view" hidden>
+  <header class="sh" style="--c:var(--f4)"><div class="band"><span class="sn">6</span><div>
+    <p class="meta">Station 6 · ca. 5 Minuten · Buch S. 281, Bild 2</p>
+    <h2>Angebot und Bedarf</h2>
+    <p class="goal">Ziel: Du kannst die Mengen aus der Destillation mit dem Bedarf vergleichen und eine Folgerung ziehen.</p>
+  </div></div></header>
+  <div class="band g2">
+    <div>
+      <p class="info">Die Destillation <b>trennt</b> nur. Sie liefert die Fraktionen genau in dem Verhältnis, in dem sie im Rohöl stecken. Passt das zu dem, was Autos, Flugzeuge und Heizungen brauchen?</p>
+      <div class="task">
+        <h3>Aufgabe 1 <span class="op">schätzen</span></h3>
+        <p>Wie viel Prozent des Rohöls werden durch Destillation zu Benzin?</p>
+        <div class="est"><b id="ev6">25 %</b><input type="range" id="es6" min="0" max="60" value="25" style="flex:1;min-width:180px" aria-label="Schätzung in Prozent"></div>
+        <button class="btn" id="go6">Schätzung abgeben</button><p class="fb" id="fb6a" aria-live="polite"></p>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 2 <span class="op">vergleichen</span></h3>
+        <p>Von welchen Produkten liefert die Destillation <b>weniger</b>, als gebraucht wird? Mehrere Antworten sind richtig.</p>
+        <div id="cb6">
+          <label class="cb"><input type="checkbox" value="1">Gase</label>
+          <label class="cb"><input type="checkbox" value="1">Benzin</label>
+          <label class="cb"><input type="checkbox" value="1">Petroleum, Kerosin</label>
+          <label class="cb"><input type="checkbox" value="0">Schmieröl, Bitumen</label>
+        </div>
+        <button class="btn" id="chk6b">Prüfen</button><p class="fb" id="fb6b" aria-live="polite"></p>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 3 <span class="op">Schlussfolgerung ziehen</span></h3>
+        <div id="mc6c"></div>
+      </div>
+    </div>
+    <div class="tool">
+      <h3>Destillation und Bedarf im Vergleich</h3>
+      <p id="lock6" class="mut">Gib zuerst deine Schätzung ab – dann erscheinen die echten Werte.</p>
+      <div id="bars6" hidden>
+        <div class="key6"><span><i style="background:var(--f3)"></i>aus der Destillation</span><span><i style="background:#55626d"></i>Bedarf der Wirtschaft</span></div>
+        <div id="rows6"></div>
+        <p class="small mut" style="margin-top:8px">Anteile in Prozent, vereinfacht. Quelle: Schulbuch S. 281, Bild 2.</p>
+      </div>
+    </div>
+  </div>
+  <div class="band" style="padding-top:0"><div class="next"><p class="status" id="st6"></p><a class="btn" href="#station-7">Weiter: Station 7 →</a></div></div>
+</section>
+
+<!-- ================= STATION 7 ================= -->
+<style>
+.chainbox svg{width:100%;height:auto;display:block}
+.chainbox .hit{fill:transparent;cursor:pointer}
+.chainbox .hit.sel{fill:color-mix(in srgb,var(--flame) 22%,transparent)}
+.chainbox .gl,.chainbox .gr{transition:transform .7s ease}
+.chainbox .nh{transition:opacity .6s .5s}
+.mselect{display:flex;flex-wrap:wrap;gap:6px}
+.eq{font:700 clamp(19px,2.4vw,24px)/1.5 Barlow,sans-serif;margin:12px 0 6px;overflow-wrap:anywhere}
+.bal{font-size:15px;color:var(--mut)}
+.verf{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:12px 0}
+.verf div{background:var(--card);border-radius:12px;padding:12px 16px}.verf h4{font:700 19px Barlow,sans-serif;margin:0 0 .3em}
+.verf p{margin:0;font-size:16px}
+#en7{width:100%;max-width:420px;height:auto;display:block;margin:6px 0}
+.en{font:600 13px Barlow,sans-serif;fill:var(--mut)}
+details.deep{margin-top:14px;border-top:2px solid var(--line);padding-top:12px}details.deep summary{font:700 18px Barlow,sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center}
+</style>
+<section id="station-7" class="view" hidden>
+  <header class="sh" style="--c:var(--f4)"><div class="band"><span class="sn">7</span><div>
+    <p class="meta">Station 7 · ca. 13 Minuten · Buch S. 281</p>
+    <h2>Cracken – lange Moleküle spalten</h2>
+    <p class="goal">Ziel: Du kannst das Cracken beschreiben, Reaktionsgleichungen dazu aufstellen und die Wirkung eines Katalysators erklären.</p>
+  </div></div></header>
+  <div class="band g2">
+    <div>
+      <div class="info">
+        <p>Um mehr Benzin zu gewinnen, werden langkettige Kohlenwasserstoff-Moleküle in Moleküle mit kürzeren Ketten gespalten. Das nennt man <b>Cracken</b> (engl. <i>to crack</i> = zerbrechen). Dabei werden Elektronenpaarbindungen zwischen C-Atomen getrennt – es entstehen <b>neue Stoffe</b>. Ein <b>Katalysator</b> sorgt dafür, dass die Reaktion schon bei niedrigeren Temperaturen abläuft.</p>
+      </div>
+      <div class="verf">
+        <div><h4>Hydrocracken</h4><p>Gespalten wird in Gegenwart von <b>Wasserstoff</b>. An die Bruchstellen lagern sich H-Atome an. Nötig sind ein Katalysator, Drücke bis 200 bar und Temperaturen bis 500 °C. Dadurch ist das Verfahren teurer.</p></div>
+        <div><h4>Fluid-Catalytic-Cracking</h4><p>Das in der Industrie am weitesten verbreitete Verfahren. Es braucht <b>keinen Wasserstoff</b> und deutlich niedrigere Drücke – es ist kostengünstiger. Auf dem staubförmigen Katalysator setzt sich aber Kohlenstoff ab, deshalb muss er ständig gereinigt werden.</p></div>
+      </div>
+    </div>
+    <div>
+      <div class="tool chainbox">
+        <h3>Aufgabe 1 · Molekül-Schere (Hydrocracken)</h3>
+        <div class="mselect" id="ms7">
+          <button class="btn ghost" data-n="7">Heptan C₇H₁₆</button><button class="btn ghost" data-n="10">Decan C₁₀H₂₂</button><button class="btn ghost" data-n="16">Hexadecan C₁₆H₃₄</button>
+        </div>
+        <p class="small" style="margin:10px 0 4px">Tippe auf eine Bindung zwischen zwei C-Atomen – oder wähle die Bruchstelle mit dem Regler.</p>
+        <svg id="ch7" viewBox="0 0 400 180" role="img" aria-label="Kettenmolekül zum Spalten"></svg>
+        <label for="k7" class="small" style="font-weight:700">Bruchstelle nach C-Atom <span id="kv7">2</span></label>
+        <input type="range" id="k7" min="1" max="6" value="2">
+        <div class="line"><button class="btn hot" id="go7">Cracken!</button><button class="btn ghost" id="rs7">Zurücksetzen</button></div>
+        <p class="eq" id="eq7" aria-live="polite"></p>
+        <p class="bal" id="bal7"></p>
+        <p id="pr7"></p>
+      </div>
+      <details class="deep"><summary>Vertiefung: Was passiert beim FCC ohne Wasserstoff?</summary>
+        <p>Fehlt Wasserstoff, reichen die H-Atome an einer Bruchstelle nicht aus. Dann entsteht neben einem Alkan ein Molekül mit einer C=C-Doppelbindung – ein <b>Alken</b>. Beispiel:</p>
+        <p class="eq" style="font-size:20px">C<sub>10</sub>H<sub>22</sub> → C<sub>8</sub>H<sub>18</sub> + C<sub>2</sub>H<sub>4</sub></p>
+        <p>C<sub>2</sub>H<sub>4</sub> heißt Ethen. Es ist ein wichtiger Ausgangsstoff für Kunststoffe wie Polyethen (PE). Prüfe selbst: Stimmt die Atombilanz?</p>
+      </details>
+    </div>
+  </div>
+  <div class="band g2" style="padding-top:0">
+    <div>
+      <div class="task">
+        <h3>Aufgabe 2 <span class="op">Gleichungen vervollständigen</span></h3>
+        <div class="chkbox" data-k="7b" data-ok="Richtig – und die Atombilanz stimmt: Bei einer chemischen Reaktion gehen keine Atome verloren.">
+          <p class="eq" style="font-size:20px">C<sub>7</sub>H<sub>16</sub> + H<sub>2</sub> → C<sub>5</sub>H<input class="num" inputmode="numeric" data-a="12" aria-label="H-Atome Pentan"> + C<sub>2</sub>H<input class="num" inputmode="numeric" data-a="6" aria-label="H-Atome Ethan"></p>
+          <p>Ein Hexadecan-Molekül wird mit Wasserstoff in zwei gleich große Teile gespalten:</p>
+          <p class="eq" style="font-size:20px">C<sub>16</sub>H<sub>34</sub> + H<sub>2</sub> → 2 C<input class="num" inputmode="numeric" data-a="8" aria-label="C-Atome Produkt">H<input class="num" inputmode="numeric" data-a="18" aria-label="H-Atome Produkt"></p>
+          <p class="sent">Das Produkt gehört zur Fraktion <select data-a="Benzine" data-o="Gase|Benzine|Dieselöl|Bitumen"></select>.</p>
+          <button class="btn chk">Prüfen</button><p class="fb" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 3 <span class="op">vergleichen</span></h3>
+        <p>Welche Aussage passt zum Hydrocracken, welche zum Fluid-Catalytic-Cracking (FCC) – oder zu beiden?</p>
+        <div id="sort7"><ul class="sl"></ul><button class="btn chk">Prüfen</button><p class="fb" aria-live="polite"></p></div>
+      </div>
+    </div>
+    <div>
+      <div class="task">
+        <h3>Aufgabe 4 <span class="op">beschreiben</span></h3>
+        <p>Beschreibe die Wirkung eines Katalysators. Nutze das Energiediagramm.</p>
+        <svg id="en7" viewBox="0 0 420 210" role="img" aria-label="Energiediagramm mit und ohne Katalysator">
+          <path d="M40 10 V190 H410" fill="none" stroke="var(--mut)" stroke-width="2"/>
+          <text x="14" y="100" class="en" transform="rotate(-90 14 100)" text-anchor="middle">Energie</text>
+          <text x="410" y="205" class="en" text-anchor="end">Reaktionsverlauf</text>
+          <path d="M50 140 H110 C150 140 160 30 210 30 C260 30 270 155 310 155 H400" fill="none" stroke="#8f9aa4" stroke-width="3" stroke-dasharray="7 6"/>
+          <path d="M50 140 H110 C150 140 165 92 210 92 C255 92 270 155 310 155 H400" fill="none" stroke="var(--flame)" stroke-width="3.5"/>
+          <defs><marker id="aG" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8f9aa4"/></marker><marker id="aF" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d63c20"/></marker></defs>
+          <path d="M196 138 V38" stroke="#8f9aa4" stroke-width="2.5" marker-end="url(#aG)"/>
+          <path d="M224 138 V100" stroke="var(--flame)" stroke-width="2.5" marker-end="url(#aF)"/>
+          <text x="60" y="176" class="en">Ausgangsstoffe</text><text x="318" y="176" class="en">Produkte</text>
+        </svg>
+        <p class="small mut" style="margin-top:0">Schematisch. Grau gestrichelt: ohne Katalysator · rot: mit Katalysator. Die Pfeile zeigen jeweils die Aktivierungsenergie.</p>
+        <div id="mc7d"></div>
+      </div>
+    </div>
+  </div>
+  <div class="band" style="padding-top:0"><div class="next"><p class="status" id="st7"></p><a class="btn" href="#station-8">Weiter: Station 8 →</a></div></div>
+</section>
+
+<!-- ================= STATION 8 ================= -->
+<style>
+.quiz{background:var(--card);border-radius:16px;padding:clamp(14px,2vw,22px)}
+.qh{display:flex;justify-content:space-between;gap:10px;font:700 16px Barlow,sans-serif;color:var(--mut)}
+.qq{font:700 clamp(20px,2.4vw,24px)/1.3 Barlow,sans-serif;margin:8px 0}
+.score{font:800 clamp(44px,6vw,64px)/1 Barlow,sans-serif;margin:6px 0}
+</style>
+<section id="station-8" class="view" hidden>
+  <header class="sh" style="--c:var(--f5);"><div class="band"><span class="sn" style="color:#c8743c">8</span><div>
+    <p class="meta">Station 8 · ca. 10 Minuten · Buch S. 281, Aufgabe 7</p>
+    <h2>Physikalisch oder chemisch? Abschlusstest</h2>
+    <p class="goal">Ziel: Du kannst begründen, ob Destillation und Cracken physikalische Vorgänge oder chemische Reaktionen sind – und zeigst, was du heute gelernt hast.</p>
+  </div></div></header>
+  <div class="band g2">
+    <div>
+      <div class="task" style="border-top:0;padding-top:0">
+        <h3>Aufgabe 1 <span class="op">einordnen</span></h3>
+        <div id="sort8"><ul class="sl"></ul><button class="btn chk">Prüfen</button><p class="fb" aria-live="polite"></p></div>
+      </div>
+      <div class="task">
+        <h3>Aufgabe 2 <span class="op">begründen</span></h3>
+        <p>Woran erkennst du, dass das Cracken eine chemische Reaktion ist, die Destillation aber nicht?</p>
+        <div id="mc8b"></div>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-size:24px">Aufgabe 3 · Abschlusstest</h3>
+      <div class="quiz" id="quiz"></div>
+    </div>
+  </div>
+  <div class="band" style="padding-top:0"><div class="next"><p class="status" id="st8"></p><a class="btn" href="#heft">Weiter: Hefteintrag →</a></div></div>
+</section>
+
+<!-- ================= HEFTEINTRAG ================= -->
+<style>
+.heft{background:#fffef8;color:#1d2a6b;border-radius:6px;padding:28px clamp(16px,3vw,40px) 30px clamp(30px,5vw,64px);box-shadow:0 1px 0 #0001,0 8px 24px #0002;background-image:linear-gradient(90deg,transparent calc(clamp(20px,3.6vw,46px)),#e8a3a3 calc(clamp(20px,3.6vw,46px)),#e8a3a3 calc(clamp(20px,3.6vw,46px) + 2px),transparent 0),repeating-linear-gradient(#fffef8 0 31px,#c9d6ea 31px 32px);font:21px/32px "Patrick Hand","Comic Sans MS",cursive}
+.heft h3{font:inherit;font-size:28px;text-decoration:underline;text-underline-offset:6px;margin:0 0 32px}
+.heft h4{font:inherit;font-size:23px;margin:16px 0 0;color:#0c6b4e}
+.heft p{margin:0 0 0}.heft .gap{height:16px}
+.heft .rd{color:#b3261e}
+.heft table{font:inherit;font-size:17px;line-height:23px;margin:6px 0 10px;color:inherit}.heft th,.heft td{border:1px solid #9fb0cc;padding:3px 8px;vertical-align:top}
+.heft .opt-ab{font-size:18px;color:#5b6aa6}
+.heft ol{margin:0;padding-left:1.4em}
+.proto{background:var(--crude);color:#f2eae1;border-radius:16px;padding:clamp(16px,2.5vw,28px)}
+.proto h3{font-size:28px;color:#fff}
+.proto ul{list-style:none;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 18px}
+.proto li{padding:6px 0;border-bottom:1px solid #4a3d33}.proto li b{display:inline-block;width:1.6em}
+.proto .big{font:800 clamp(30px,4vw,44px)/1.05 Barlow,sans-serif;color:var(--f2)}
+.proto input{background:#fff;color:#1c1611;border-color:#fff}
+.confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap}.confirm.on{display:flex}
+</style>
+<section id="heft" class="view" hidden>
+  <header class="sh" style="--c:var(--f2)"><div class="band"><span class="sn"><svg viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true" style="vertical-align:-.1em"><path d="M12 52 L16 38 L44 10 L54 20 L26 48 Z M38 16 L48 26" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/></svg></span><div>
+    <p class="meta">ca. 13 Minuten</p>
+    <h2>Hefteintrag und Protokoll</h2>
+    <p class="goal">Übertrage den Hefteintrag sauber in dein Heft. Hast du das Arbeitsblatt bekommen, klebst du es bei Teil ① ein und füllst es mit deinen Ergebnissen aus Station 3 und 4 aus – dann sparst du dir die Tabelle.</p>
+  </div></div></header>
+  <div class="band g2 hg">
+    <div class="heft">
+      <h3>Erdölverarbeitung</h3>
+      <p>Wird Erdöl in der Raffinerie angeliefert, wird es zuerst entsalzt und entsandet. Das geförderte, noch unbehandelte Erdöl heißt Rohöl.</p>
+      <p>Danach wird es mithilfe der <span class="rd">fraktionierten Destillation</span> aufgetrennt. Sie besteht aus der atmosphärischen Destillation und der Vakuumdestillation.</p>
+      <p><b>Merke:</b> Eine Fraktion ist ein Stoffgemisch aus Stoffen mit ähnlichen Siedetemperaturen.</p>
+      <h4>① Atmosphärische Destillation</h4>
+      <p class="opt-ab">→ AB „Trennung von Rohöl im Destillationsturm“ einkleben – oder Tabelle:</p>
+      <div class="scroll"><table>
+        <tr><th>Fraktion</th><th>Siedebereich</th><th>C-Atome</th><th>Verwendung</th></tr>
+        <tr><td>Raffineriegase</td><td>unter 30 °C</td><td>1–4</td><td>Heiz-, Feuerzeuggas</td></tr>
+        <tr><td>Benzine</td><td>35–150 °C</td><td>5–12</td><td>Autokraftstoff</td></tr>
+        <tr><td>Petroleum, Kerosin</td><td>150–250 °C</td><td>10–15</td><td>Flugzeugtreibstoff</td></tr>
+        <tr><td>Dieselöl, leichtes Heizöl</td><td>250–350 °C</td><td>mehr als 12</td><td>LKW, Heizung</td></tr>
+        <tr><td>schweres Heizöl</td><td>über 350 °C</td><td>mehr als 20</td><td>Schiffe, Kraftwerke</td></tr>
+        <tr><td>Rückstand</td><td colspan="3">verdampft nicht → Vakuumdestillation</td></tr>
+      </table></div>
+      <h4>② Vakuumdestillation</h4>
+      <p>Im Unterdruck werden die Rückstände der atmosphärischen Destillation erneut destilliert. Bei Unterdruck liegen die Siedetemperaturen deutlich niedriger als bei Normaldruck (hier um ca. 150 °C). So zersetzen sich die langen Moleküle nicht.</p>
+      <p>Bsp.: Siedet ein Stoff bei Normaldruck erst bei 500 °C, siedet er im Vakuum schon bei 350 °C.</p>
+      <p>Hier entstehen weitere Fraktionen:</p>
+      <ol><li>leichtes Schmieröl (z. B. Fahrradöl, Nähmaschinenöl)</li><li>mittleres Schmieröl (z. B. Motoröl)</li><li>schweres Schmieröl (z. B. Getriebeöl)</li><li>Rückstand (z. B. Teer, Bitumen)</li></ol>
+      <h4>③ Cracken</h4>
+      <p>Die Destillation liefert zu wenig Benzin. Beim Cracken werden langkettige Kohlenwasserstoff-Moleküle mithilfe eines Katalysators in kurzkettige gespalten.</p>
+      <p>Bsp. Hydrocracken: C<sub>7</sub>H<sub>16</sub> + H<sub>2</sub> → C<sub>5</sub>H<sub>12</sub> + C<sub>2</sub>H<sub>6</sub></p>
+      <p class="rd">Destillation = physikalisches Trennverfahren · Cracken = chemische Reaktion</p>
+    </div>
+    <div>
+      <div class="proto" id="proto">
+        <h3>Einarbeitungsprotokoll</h3>
+        <label for="nm2" class="small" style="font-weight:700">Name</label><br>
+        <input id="nm2" type="text" autocomplete="off" placeholder="Vorname Nachname" style="width:min(320px,100%);margin:4px 0 8px">
+        <ul id="plist"></ul>
+        <p style="margin:6px 0 0">Abschlusstest</p>
+        <p class="big" id="pq">noch offen</p>
+        <p class="small" id="pdate" style="color:#cfc2b5"></p>
+        <p class="small" style="color:#e6dbd0">Zeige das Protokoll deiner Lehrkraft oder mache einen Screenshot, wenn sie das möchte.</p>
+      </div>
+      <div class="task">
+        <h3>Für Schnelle <span class="op">bewerten</span></h3>
+        <p>Immer mehr Autos fahren elektrisch. Was bedeutet das für eine Raffinerie, die bisher vor allem Benzin herstellt? Notiere zwei Ideen in deinem Heft – denke an Station 6 und 7.</p>
+      </div>
+      <div class="task">
+        <div class="line"><button class="btn ghost" id="rst">Fortschritt auf diesem Gerät löschen</button></div>
+        <div class="confirm" id="cf"><span>Wirklich alles löschen?</span><button class="btn hot" id="cfy">Ja, löschen</button><button class="btn ghost" id="cfn">Abbrechen</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tl{font:600 12px Barlow,sans-serif;fill:var(--mut)}.tk{stroke:var(--mut);stroke-width:1.5}
+.hero .tl{fill:#cdbfb2}.hero .tk{stroke:#cdbfb2}
+.pipe{fill:none;stroke:#8f9aa4;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
+.pipein{fill:none;stroke:#3a2f27;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .7s}
+.lb{fill:var(--bg);stroke:#8f9aa4;stroke-width:4;transition:stroke .7s}.hero .lb{fill:#221812}
+.lbt{font:800 15px Barlow,sans-serif;fill:var(--ink);text-anchor:middle}
+.ot{font:700 11px Barlow,sans-serif;fill:#fff;text-anchor:middle}.ot2{font:700 11px Barlow,sans-serif;fill:#ffb08a;text-anchor:middle}
+.coil{fill:none;stroke:#7b858e;stroke-width:3;transition:stroke .8s}
+.liq{transition:opacity .5s}
+</style>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY='raffinerie-kl10-v1';
+let S={name:'',done:{},quiz:null,qdate:''};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')S=Object.assign(S,d);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sub=s=>String(s).replace(/(\d+)/g,'<sub>$1</sub>');
+
+/* ---------- Daten ---------- */
+const FR=[
+ {n:'Raffineriegase, Heizgase, Flüssiggase',k:'Gase',col:'#ffe56b',y:4,t:'unter 30 °C',c:'1–4',u:'Heiz-, Camping- und Feuerzeuggas'},
+ {n:'Benzine',k:'Benzine',col:'#f6c22f',y:150,t:'35–150 °C',c:'5–12',u:'Kraftstoff für Autos mit Ottomotor'},
+ {n:'Petroleum, Kerosin',k:'Petroleum/Kerosin',col:'#ec9a2a',y:240,t:'150–250 °C',c:'10–15',u:'Treibstoff für Flugzeuge, Petroleumlampen'},
+ {n:'Dieselöl, leichtes Heizöl',k:'Diesel/leichtes Heizöl',col:'#cf6423',y:330,t:'250–350 °C',c:'mehr als 12',u:'Kraftstoff für LKW, Heizöl für Häuser'},
+ {n:'schweres Heizöl',k:'schweres Heizöl',col:'#8a4118',y:420,t:'über 350 °C',c:'mehr als 20',u:'Brennstoff für große Schiffe und Kraftwerke'},
+ {n:'Rückstand',k:'Rückstand',col:'#5a3a24',y:560,t:'',c:'',u:'wird in der Vakuumdestillation weiter getrennt'}
+];
+const BP=[null,-162,-89,-42,-1,36,69,98,126,151,174,196,216,235,254,270,287,302,317,330,343,357,369,380,391,402,412,422,432,441,450];
+const NM=['','Methan','Ethan','Propan','Butan','Pentan','Hexan','Heptan','Octan','Nonan','Decan','Undecan','Dodecan','Tridecan','Tetradecan','Pentadecan','Hexadecan','Heptadecan','Octadecan','Nonadecan','Eicosan','Henicosan','Docosan','Tricosan','Tetracosan','Pentacosan','Hexacosan','Heptacosan','Octacosan','Nonacosan','Triacontan'];
+const fracOf=n=>{const t=BP[n];return t<30?0:t<150?1:t<250?2:t<=350?3:t<=370?4:5};
+const chip=i=>`<span class="chip" style="background:${FR[i].col};color:${i>3?'#fff':'#1c1611'}">${FR[i].k}</span>`;
+
+/* ---------- Fortschritt ---------- */
+const REQ={1:['1a','1b','1c'],2:['2a','2b','2c','2d'],3:['3a','3b','3c'],4:['4a','4b','4c'],5:['5a','5b','5c'],6:['6a','6b','6c'],7:['7a','7b','7c','7d'],8:['8a','8b','8c']};
+const got={};
+function status(n){
+  const el=$('#st'+n);if(!el)return;const r=REQ[n],k=r.filter(x=>got[x]).length;
+  if(S.done[n]&&k<r.length){el.className='status done';el.textContent='✓ Station freigegeben (bereits erledigt). Du kannst sie trotzdem wiederholen.';}
+  else if(k===r.length){el.className='status done';el.textContent='✓ Station freigegeben – alle '+r.length+' Aufgaben gelöst.';}
+  else{el.className='status';el.textContent='Gelöst: '+k+' von '+r.length+' Aufgaben';}
+}
+function nav(){
+  const n=Object.keys(S.done).filter(k=>S.done[k]).length;
+  $('#prog').textContent=n+' von 8 freigegeben';
+  $$('#steps a').forEach(a=>{const m=a.dataset.v.match(/station-(\d)/);a.classList.toggle('done',!!(m&&S.done[m[1]]));const b=a.querySelector('b');if(m)b.textContent=S.done[m[1]]?'✓':m[1];});
+}
+function solved(k){
+  if(got[k])return;got[k]=true;const n=k[0];
+  if(REQ[n].every(x=>got[x])&&!S.done[n]){S.done[n]=true;save();nav();}
+  status(n);
+}
+
+/* ---------- Bausteine ---------- */
+$$('select[data-o]').forEach(s=>{s.innerHTML='<option value="">– wählen –</option>'+s.dataset.o.split('|').map(o=>`<option>${o}</option>`).join('');});
+const norm=v=>String(v).trim().toLowerCase().replace(/\s+/g,' ');
+function chkbox(box){
+  const btn=box.querySelector('.chk'),fb=box.querySelector('.fb');
+  btn.addEventListener('click',()=>{
+    let all=true,empty=false;
+    box.querySelectorAll('select[data-a],input[data-a]').forEach(s=>{const ok=norm(s.value)===norm(s.dataset.a);if(!s.value)empty=true;s.classList.toggle('ok',ok);s.classList.toggle('bad',!ok);if(!ok)all=false;});
+    fb.className='fb '+(all?'ok':'bad');
+    fb.innerHTML=all?'✓ '+(box.dataset.ok||'Alles richtig.'):(empty?'✗ Fülle zuerst alle Felder aus.':'✗ Die rot markierten Felder stimmen noch nicht. Lies noch einmal nach.');
+    if(all)solved(box.dataset.k);
+  });
+}
+$$('.chkbox').forEach(chkbox);
+function MC(id,key,opts){
+  const box=document.getElementById(id),order=shuffle(opts);
+  box.innerHTML=order.map((o,i)=>`<button class="opt" data-i="${i}">${o[1]}</button>`).join('')+'<p class="fb" aria-live="polite"></p>';
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('.opt');if(!b||box.dataset.lock)return;
+    const o=order[+b.dataset.i],fb=box.querySelector('.fb');
+    if(o[0]){b.classList.add('ok');box.dataset.lock=1;fb.className='fb ok';fb.innerHTML='✓ '+(o[2]||'Richtig.');solved(key);}
+    else{b.classList.add('bad');fb.className='fb bad';fb.innerHTML='✗ '+(o[2]||'Nicht ganz. Überlege noch einmal.');}
+  });
+}
+function SORT(id,key,items,cats){
+  const box=document.getElementById(id),list=box.querySelector('.sl'),fb=box.querySelector('.fb'),its=shuffle(items),ch=its.map(()=>null),st=its.map(()=>'');
+  const r=()=>{list.innerHTML=its.map((it,i)=>`<li class="${st[i]}"><span>${it[0]}</span><span class="seg">${cats.map(([v,l])=>`<button data-i="${i}" data-v="${v}" class="${ch[i]===v?'on':''}" aria-pressed="${ch[i]===v}">${l}</button>`).join('')}</span></li>`).join('');};
+  r();
+  list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;ch[i]=b.dataset.v;st[i]='';r();});
+  box.querySelector('.chk').addEventListener('click',()=>{
+    if(ch.includes(null)){fb.className='fb bad';fb.textContent='✗ Ordne zuerst jede Aussage zu.';return;}
+    let all=true;its.forEach((it,i)=>{st[i]=ch[i]===it[1]?'ok':'bad';if(st[i]==='bad')all=false;});r();
+    fb.className='fb '+(all?'ok':'bad');fb.innerHTML=all?'✓ Alles richtig zugeordnet.':'✗ Die mit ✗ markierten Aussagen stimmen noch nicht.';
+    if(all)solved(key);
+  });
+}
+
+/* ---------- Destillationsturm (SVG) ---------- */
+function tower(p,full){
+  const L='ABCDEF';
+  let s=`<svg viewBox="0 -14 340 596" role="img" aria-label="Destillationsturm im Schnitt mit Röhrenofen und sechs Ausgängen">
+  <defs><linearGradient id="${p}tg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d63c20"/><stop offset=".55" stop-color="#ec9a2a"/><stop offset="1" stop-color="#ffe56b"/></linearGradient>
+  <linearGradient id="${p}st" x1="0" x2="1"><stop offset="0" stop-color="#97a3ad"/><stop offset=".45" stop-color="#eef1f4"/><stop offset="1" stop-color="#7b8792"/></linearGradient></defs>
+  <rect x="124" y="40" width="9" height="390" rx="4.5" fill="url(#${p}tg)"/>`;
+  [[44,'&lt; 30 °C'],[104,'35 °C'],[199,'150 °C'],[289,'250 °C'],[379,'350 °C']].forEach(([y,t])=>{s+=`<line x1="117" x2="124" y1="${y}" y2="${y}" class="tk"/><text x="113" y="${y+4}" class="tl" text-anchor="end">${t}</text>`;});
+  FR.forEach((f,i)=>{
+    const d=i===0?`M200 24 V${f.y} H300`:i===5?`M200 530 V${f.y} H300`:`M244 ${f.y} H300`;
+    s+=`<path d="${d}" class="pipe"/><path d="${d}" class="pipein" id="${p}o${i}"${full?` style="stroke:${f.col}"`:''}/>`;
+    s+=`<circle cx="316" cy="${f.y}" r="14" class="lb" id="${p}c${i}"${full?` style="stroke:${f.col}"`:''}/>`;
+    if(!full)s+=`<text x="316" y="${f.y+5}" class="lbt">${L[i]}</text>`;
+  });
+  s+=`<path d="M150 52 Q150 22 200 22 Q250 22 250 52 V500 L212 532 H188 L150 500 Z" fill="url(#${p}st)" stroke="#5b6670" stroke-width="2"/>
+  <path d="M160 54 Q160 32 200 32 Q240 32 240 54 V496 L208 524 H192 L160 496 Z" fill="#2a3036"/>`;
+  [158,248,338,428].forEach((y,j)=>{s+=`<rect class="liq" id="${p}l${j+1}" x="161" y="${y-10}" width="78" height="10" fill="${FR[j+1].col}" opacity="${full?1:0}"/>`;});
+  s+=`<path class="liq" id="${p}l5" d="M161 500 H239 L208 523 H192 Z" fill="#4b3020" opacity="${full?1:0}"/>`;
+  const tray=(y,m)=>`<line x1="161" x2="239" y1="${y}" y2="${y}" stroke="#9aa6b0" stroke-width="${m?3:2}" opacity="${m?1:.55}"/><path d="M174 ${y} v-5 q0-4 4-4 h8 q4 0 4 4 v5 M210 ${y} v-5 q0-4 4-4 h8 q4 0 4 4 v5" fill="none" stroke="#9aa6b0" stroke-width="2" opacity="${m?1:.55}"/>`;
+  [95,203,293,383,465].forEach(y=>s+=tray(y,0));[158,248,338,428].forEach(y=>s+=tray(y,1));
+  s+=`<g id="${p}dots"></g>`;
+  s+=`<path d="M104 485 H161" class="pipe"/><path d="M104 485 H161" class="pipein" id="${p}in" style="stroke:${full?'#ec9a2a':'#3a2f27'}"/>
+  <rect x="14" y="440" width="92" height="106" rx="6" fill="#3d4349"/>
+  <text x="60" y="457" class="ot">Röhrenofen</text><text x="60" y="471" class="ot2">ca. 370 °C</text>
+  <path d="M26 480 H94 V488 H26 V496 H94" class="coil" id="${p}coil"${full?' style="stroke:#ff8a3d"':''}/>
+  <rect x="24" y="503" width="72" height="36" rx="3" fill="#15191c"/>
+  <g id="${p}fl" opacity="${full?1:0}" style="transition:opacity .6s">${[38,60,82].map(x=>`<path d="M${x} 537 c-9 0-10-11-4-18 c1 4 3 5 4 6 c0-8 2-12 6-16 c3 9 9 13 7 21 c-1 5-5 7-13 7z" fill="#ff8a3d"/><path d="M${x+1} 537 c-4 0-5-6-1-10 c1 3 3 4 4 4 c1-3 2-5 3-6 c2 5 3 8 0 12z" fill="#ffd34d"/>`).join('')}</g>
+  <path d="M60 582 V547" class="pipe"/><text x="70" y="576" class="tl">Rohöl</text></svg>`;
+  return s;
+}
+function towerFinish(p){
+  for(let j=1;j<=5;j++){const l=document.getElementById(p+'l'+j);if(l)l.setAttribute('opacity','1');}
+  FR.forEach((f,i)=>{const o=document.getElementById(p+'o'+i),c=document.getElementById(p+'c'+i);if(o)o.style.stroke=f.col;if(c)c.style.stroke=f.col;});
+}
+function towerRun(p,done){
+  document.getElementById(p+'fl').setAttribute('opacity','1');
+  document.getElementById(p+'coil').style.stroke='#ff8a3d';
+  document.getElementById(p+'in').style.stroke='#ec9a2a';
+  if(RM){towerFinish(p);done&&done();return;}
+  const g=document.getElementById(p+'dots'),tg=[44,150,240,330,420],cnt=[0,0,0,0,0];
+  const ds=[];for(let i=0;i<70;i++){const k=i%5;ds.push({k,x:166+Math.random()*68,t0:i*42,ty:tg[k]-4-Math.random()*8,sp:.13+Math.random()*.05});}
+  g.innerHTML=ds.map(d=>`<circle r="3.4" cx="${d.x.toFixed(1)}" cy="490" fill="${FR[d.k].col}" opacity="0"/>`).join('');
+  const cs=[...g.children],t0=performance.now();
+  const step=now=>{
+    const t=now-t0;let alive=0;
+    ds.forEach((d,i)=>{const tt=t-d.t0;if(tt<0){alive++;return;}if(d.end)return;const y=490-tt*d.sp;
+      if(y>d.ty){alive++;cs[i].setAttribute('cy',y.toFixed(1));cs[i].setAttribute('cx',(d.x+Math.sin(tt/170+i)*3).toFixed(1));cs[i].setAttribute('opacity','.95');}
+      else{d.end=1;cs[i].setAttribute('opacity','0');cnt[d.k]++;if(d.k>0){const l=document.getElementById(p+'l'+d.k);if(l)l.setAttribute('opacity',Math.min(1,cnt[d.k]/14).toFixed(2));}
+        if(cnt[d.k]===14){const o=document.getElementById(p+'o'+d.k),c=document.getElementById(p+'c'+d.k);o.style.stroke=FR[d.k].col;c.style.stroke=FR[d.k].col;}}});
+    const r=document.getElementById(p+'l5');if(r)r.setAttribute('opacity',Math.min(1,t/3200).toFixed(2));
+    if(alive)requestAnimationFrame(step);else{towerFinish(p);done&&done();}
+  };
+  requestAnimationFrame(step);
+}
+$('#heroTower').innerHTML=tower('h',true);
+
+/* ---------- Station 1 ---------- */
+{
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const sand=[],salt=[];
+  let h='';for(let i=0;i<18;i++){const x=rnd(40,280),y=rnd(52,165);sand.push(y);h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="#e0b872"/>`;}$('#pSand').innerHTML=h;
+  h='';for(let i=0;i<12;i++){const x=rnd(40,276),y=rnd(52,160);salt.push([x,y]);h+=`<rect x="${(x-3).toFixed(1)}" y="${(y-3).toFixed(1)}" width="6" height="6" fill="#fff"/>`;}$('#pSalt').innerHTML=h;
+  const log=$('#log1'),bS=$('#bSand'),bW=$('#bSalt');let st=0;
+  bS.addEventListener('click',()=>{if(st)return;st=1;bS.disabled=true;
+    [...$('#pSand').children].forEach((c,i)=>{c.style.transition='transform 1.4s ease-in, opacity .6s ease 1.5s';c.style.transform=`translateY(${(178-sand[i]).toFixed(1)}px)`;c.style.opacity='0';});
+    log.innerHTML='<b>Entsanden:</b> Das Rohöl ruht in großen Tanks. Sand hat eine größere Dichte als Öl – er setzt sich unten ab und wird abgelassen.';
+    setTimeout(()=>{bW.disabled=false;},RM?0:1400);});
+  bW.addEventListener('click',()=>{if(st!==1)return;st=2;bW.disabled=true;
+    $('#pWater').innerHTML=salt.map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#6db6e6" opacity="0"/>`).join('');
+    const ws=[...$('#pWater').children];
+    setTimeout(()=>{ws.forEach(w=>{w.style.transition='opacity .6s';w.style.opacity='.9';});[...$('#pSalt').children].forEach(c=>{c.style.transition='opacity .9s .3s';c.style.opacity='0';});},40);
+    setTimeout(()=>{ws.forEach((w,i)=>{w.style.transition='transform 1.4s ease-in, opacity .6s ease 1.5s';w.style.transform=`translateY(${(176-salt[i][1]).toFixed(1)}px)`;w.style.opacity='0';});},RM?0:1100);
+    log.innerHTML='<b>Entsalzen:</b> Man mischt Wasser unter. Das Salz löst sich im Wasser. Öl und Wasser mischen sich nicht – das salzige Wasser setzt sich ab und wird abgelassen. Das Rohöl ist bereit für die Destillation.';
+    solved('1a');});
+  MC('mc1c','1c',[
+    [1,'Salz greift die heißen Rohre und Anlagenteile an (Korrosion) und bildet Ablagerungen.','Genau. Bei über 350 °C wären die Schäden an Ofen und Turm enorm.'],
+    [0,'Salz würde im Turm mitverdampfen und im Benzin landen.','Kochsalz siedet erst bei über 1400 °C – im Turm verdampft es nicht. Das Problem liegt woanders.'],
+    [0,'Salz macht das Rohöl leichter entzündlich.','Nein, Salz brennt nicht und beeinflusst die Entzündbarkeit kaum.']]);
+}
+
+/* ---------- Station 2 ---------- */
+{
+  const sl=$('#n2'),seen=new Set(),svg=$('#mol2'),fig=$('#ch2');
+  const chain=(n,y0,ox)=>{let b='',a='';for(let i=0;i<n;i++){const x=ox+i*22;
+      b+=`<line x1="${x}" y1="${y0-17}" x2="${x}" y2="${y0+17}" stroke="#8f9aa4" stroke-width="2"/>`;
+      if(i<n-1)b+=`<line x1="${x}" y1="${y0}" x2="${x+22}" y2="${y0}" stroke="#8f9aa4" stroke-width="2.5"/>`;
+      if(i===0)b+=`<line x1="${x-17}" y1="${y0}" x2="${x}" y2="${y0}" stroke="#8f9aa4" stroke-width="2"/>`;
+      if(i===n-1)b+=`<line x1="${x}" y1="${y0}" x2="${x+17}" y2="${y0}" stroke="#8f9aa4" stroke-width="2"/>`;
+      a+=`<circle cx="${x}" cy="${y0}" r="6.5" fill="#3a3f44"/><circle cx="${x}" cy="${y0-17}" r="3.8" fill="#f2f2f2" stroke="#8f9aa4"/><circle cx="${x}" cy="${y0+17}" r="3.8" fill="#f2f2f2" stroke="#8f9aa4"/>`;
+      if(i===0)a+=`<circle cx="${x-17}" cy="${y0}" r="3.8" fill="#f2f2f2" stroke="#8f9aa4"/>`;
+      if(i===n-1)a+=`<circle cx="${x+17}" cy="${y0}" r="3.8" fill="#f2f2f2" stroke="#8f9aa4"/>`;}
+    return b+a;};
+  function mol(n){const cw=(n-1)*22+40,W=Math.max(240,cw+20),ox=(W-((n-1)*22))/2;
+    let v='';for(let i=0;i<n;i++){const x=ox+i*22;v+=`<line x1="${x}" y1="62" x2="${x}" y2="96" stroke="var(--flame)" stroke-width="2" stroke-dasharray="3 4"/>`;}
+    svg.setAttribute('viewBox',`0 0 ${W} 158`);svg.innerHTML=v+chain(n,40,ox)+chain(n,118,ox);}
+  function draw(){
+    const W=fig.parentElement.clientWidth,H=fig.parentElement.clientHeight;if(!W||!H)return;const nar=W<460;
+    const m={l:44,r:nar?8:78,t:10,b:38},X=n=>m.l+(n-1)/29*(W-m.l-m.r),Y=t=>m.t+(470-t)/670*(H-m.t-m.b);
+    const bands=[[-200,30,0],[30,150,1],[150,250,2],[250,350,3],[350,370,4],[370,470,5]];
+    let s='';
+    bands.forEach(([lo,hi,i])=>{s+=`<rect x="${m.l}" y="${Y(hi).toFixed(1)}" width="${W-m.l-m.r}" height="${(Y(lo)-Y(hi)).toFixed(1)}" fill="${FR[i].col}" opacity="${i===5?.28:.3}"/>`;
+      if(!nar&&i!==4)s+=`<text x="${W-m.r+6}" y="${((Y(lo)+Y(hi))/2+4).toFixed(1)}" class="tl">${['Gase','Benzine','Kerosin','Diesel','','Rückstand'][i]}</text>`;});
+    for(let t=-200;t<=400;t+=100){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(t)+4}" class="tl" text-anchor="end">${t}</text>`;}
+    [1,5,10,15,20,25,30].forEach(n=>{s+=`<text x="${X(n)}" y="${H-m.b+16}" class="tl" text-anchor="middle">${n}</text>`;});
+    s+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" class="tl" text-anchor="middle">Anzahl der C-Atome</text><text x="12" y="${m.t+(H-m.t-m.b)/2}" class="tl" text-anchor="middle" transform="rotate(-90 12 ${m.t+(H-m.t-m.b)/2})">Siedetemperatur in °C</text>`;
+    [...seen].sort((a,b)=>a-b).forEach(n=>{s+=`<circle cx="${X(n).toFixed(1)}" cy="${Y(BP[n]).toFixed(1)}" r="4.5" fill="var(--ink)"/>`;});
+    const c=+sl.value;s+=`<circle cx="${X(c).toFixed(1)}" cy="${Y(BP[c]).toFixed(1)}" r="8" fill="none" stroke="var(--flame)" stroke-width="3"/>`;
+    fig.innerHTML=s;}
+  const ro2=new ResizeObserver(draw);ro2.observe(fig.parentElement);
+  function upd(){const n=+sl.value;seen.add(n);
+    $('#nv2').textContent=n;$('#mn2').textContent=NM[n];
+    $('#fo2').innerHTML='C'+(n>1?'<sub>'+n+'</sub>':'')+'H<sub>'+(2*n+2)+'</sub>';
+    $('#bp2').textContent=String(BP[n]).replace('-','−')+' °C';
+    $('#ag2').textContent=n<=4?'gasförmig':n<=16?'flüssig':'fest';
+    const f=fracOf(n),c=$('#fr2');c.textContent=FR[f].k;c.style.background=FR[f].col;c.style.color=f>3?'#fff':'#1c1611';
+    mol(n);draw();
+    $('#cnt2').textContent='Untersucht: '+Math.min(seen.size,8)+' von 8'+(seen.size>=8?' ✓':'');
+    if(seen.size>=8)solved('2a');}
+  sl.addEventListener('input',upd);upd();
+  MC('mc2d','2d',[
+    [1,'Lange Moleküle haben eine größere Oberfläche. Zwischen ihnen wirken stärkere Van-der-Waals-Kräfte – man braucht mehr Energie, um die Moleküle voneinander zu trennen.','Richtig. Beim Sieden müssen die Anziehungskräfte <i>zwischen</i> den Molekülen überwunden werden.'],
+    [0,'Lange Moleküle haben mehr Elektronenpaarbindungen, die beim Sieden aufgebrochen werden müssen.','Vorsicht, typischer Fehler: Beim Sieden bleiben die Moleküle ganz! Überwunden werden nur die Kräfte zwischen den Molekülen.'],
+    [0,'Lange Moleküle sind schwerer und können deshalb nicht so leicht nach oben steigen.','Die Masse spielt eine Rolle, erklärt es aber nicht. Entscheidend sind die Anziehungskräfte zwischen den Molekülen.']]);
+}
+
+/* ---------- Station 3 ---------- */
+{
+  $('#tower3').innerHTML=tower('t',false);
+  const rb=$('#run3');rb.addEventListener('click',()=>{rb.disabled=true;rb.textContent='Ofen läuft …';towerRun('t',()=>{rb.textContent='Destillation läuft';});});
+  const place=Array(6).fill(null),stt=Array(6).fill(''),order=shuffle([0,1,2,3,4,5]);let sel=null,lock=false;
+  const pool=$('#pool3'),slots=$('#slots3'),fb=$('#fb3');
+  function r(){
+    const left=order.filter(i=>!place.includes(i));
+    pool.innerHTML=left.length?left.map(i=>`<button class="card${sel===i?' on':''}" data-c="${i}" aria-pressed="${sel===i}">${FR[i].n}</button>`).join(''):'<p class="mut small" style="margin:8px 0">Alle Kärtchen sind verteilt.</p>';
+    slots.classList.toggle('hint',sel!==null);
+    slots.innerHTML=place.map((c,j)=>`<li><span class="badge">${'ABCDEF'[j]}</span><button class="slot${c===null?'':' full'}${stt[j]?' '+stt[j]:''}" data-s="${j}">${c===null?(sel!==null?'hier ablegen':'Ausgang '+'ABCDEF'[j]+' – leer'):FR[c].n}</button></li>`).join('');}
+  pool.addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||lock)return;const i=+b.dataset.c;sel=sel===i?null:i;r();});
+  slots.addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b||lock)return;const j=+b.dataset.s;
+    if(sel!==null){place[j]=sel;sel=null;}else if(place[j]!==null){place[j]=null;}stt[j]='';r();});
+  $('#chk3').addEventListener('click',()=>{
+    if(place.includes(null)){fb.className='fb bad';fb.textContent='✗ Verteile zuerst alle sechs Kärtchen.';return;}
+    let all=true;place.forEach((c,j)=>{stt[j]=c===j?'ok':'bad';if(c!==j)all=false;});r();
+    if(all){lock=true;fb.className='fb ok';fb.textContent='✓ Richtig: Oben die kurzen Moleküle mit niedrigen Siedetemperaturen, unten die langen.';solved('3a');
+      $('#t3lock').hidden=true;$('#box3b').hidden=false;}
+    else{fb.className='fb bad';fb.textContent='✗ Die mit ✗ markierten Ausgänge stimmen noch nicht. Tipp: Wo ist es im Turm am kühlsten?';}
+  });
+  r();
+  const T=['unter 30 °C','35–150 °C','150–250 °C','250–350 °C','über 350 °C'].join('|'),C=['1–4','5–12','10–15','mehr als 12','mehr als 20'].join('|'),U=FR.map(f=>f.u);
+  const Us=shuffle(U).join('|');
+  $('#tb3').innerHTML=FR.map((f,i)=>`<tr><td data-l="Fraktion"><span class="dot" style="background:${f.col}"></span><b>${f.n}</b></td>`+
+    (i<5?`<td data-l="Siedebereich"><select data-a="${f.t}" data-o="${T}" aria-label="Siedebereich ${f.n}"></select></td><td data-l="C-Atome"><select data-a="${f.c}" data-o="${C}" aria-label="C-Atome ${f.n}"></select></td>`:`<td data-l="Siedebereich">verdampft bei ca. 370 °C nicht</td><td data-l="C-Atome">sehr lange Ketten</td>`)+
+    `<td data-l="Verwendung"><select data-a="${f.u}" data-o="${Us}" aria-label="Verwendung ${f.n}"></select></td></tr>`).join('');
+  $$('#tb3 select[data-o]').forEach(s=>{s.innerHTML='<option value="">– wählen –</option>'+s.dataset.o.split('|').map(o=>`<option>${o}</option>`).join('');});
+  MC('mc3c','3c',[
+    [1,'Benzine haben niedrigere Siedetemperaturen. Sie bleiben länger gasförmig und kondensieren erst weiter oben, wo es kühler ist.','Genau – die Trennung beruht auf den unterschiedlichen Siedetemperaturen.'],
+    [0,'Benzin hat eine geringere Dichte und schwimmt deshalb oben auf dem Dieselöl.','Die Dichte spielt im Turm keine Rolle – die Stoffe steigen als Dampf auf und kondensieren je nach Siedetemperatur.'],
+    [0,'Dieselöl entsteht erst unten im Turm durch die große Hitze.','Im Turm entstehen keine neuen Stoffe. Die Destillation trennt nur, was schon im Rohöl ist.']]);
+}
+
+/* ---------- Station 4 ---------- */
+{
+  const CAP=['<b>Schritt 1:</b> Die heißen Dämpfe steigen vom darunterliegenden Boden durch die <b>Öffnung im Boden</b> nach oben.',
+    '<b>Schritt 2:</b> Die <b>glockenförmige Abdeckung</b> lenkt die Dämpfe nach unten um.',
+    '<b>Schritt 3:</b> Die Dämpfe müssen durch die <b>Flüssigkeit auf dem Boden</b> perlen und kühlen dabei ab. Stoffe, deren Siedetemperatur über der Temperatur dieses Bodens liegt, kondensieren.',
+    '<b>Schritt 4:</b> Stoffe mit niedrigerer Siedetemperatur bleiben gasförmig und steigen weiter zum nächsten, kühleren Boden.',
+    '<b>Schritt 5:</b> Sammelt sich zu viel Flüssigkeit, fließt sie durch das <b>Überlaufrohr</b> zum darunterliegenden, wärmeren Boden zurück.'];
+  let k=1;const g=[1,2,3,4,5].map(i=>$('#g'+i));
+  function r(){g.forEach((el,i)=>{el.style.opacity=i+1<k?'.3':i+1===k?'1':'0';});$('#cap4').innerHTML=CAP[k-1];$('#sc4').textContent='Schritt '+k+' von 5';$('#prev4').disabled=k===1;$('#next4').disabled=k===5;}
+  $('#prev4').addEventListener('click',()=>{if(k>1){k--;r();}});$('#next4').addEventListener('click',()=>{if(k<5){k++;r();}});r();
+  const SEN=['Die heißen Dämpfe steigen durch die Öffnungen im Boden nach oben.',
+    'Die glockenförmigen Abdeckungen lenken die Dämpfe nach unten um.',
+    'Die Dämpfe strömen durch die Flüssigkeit auf dem Boden und kühlen dabei ab.',
+    'Stoffe, deren Siedetemperatur über der Temperatur auf diesem Boden liegt, kondensieren.',
+    'Stoffe mit niedrigerer Siedetemperatur bleiben gasförmig und steigen zum nächsten Boden.',
+    'Überschüssige Flüssigkeit fließt durch das Überlaufrohr zum darunterliegenden Boden zurück.'];
+  let ord=shuffle([0,1,2,3,4,5]);if(ord.join()==='0,1,2,3,4,5')ord=[2,0,5,1,4,3];let os=Array(6).fill(''),olock=false;
+  const ol=$('#ord4');
+  function ro(){ol.innerHTML=ord.map((s,i)=>`<li class="${os[i]}"><span>${SEN[s]}</span><span class="mv"><button data-i="${i}" data-d="-1" aria-label="nach oben" ${i===0||olock?'disabled':''}>↑</button><button data-i="${i}" data-d="1" aria-label="nach unten" ${i===5||olock?'disabled':''}>↓</button></span></li>`).join('');}
+  ol.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||olock)return;const i=+b.dataset.i,j=i+ +b.dataset.d;if(j<0||j>5)return;[ord[i],ord[j]]=[ord[j],ord[i]];os=Array(6).fill('');ro();});
+  $('#chk4b').addEventListener('click',()=>{
+    const ok=o=>o.every((v,i)=>v===i)||o.join()==='0,1,2,4,3,5';const fb=$('#fb4b');
+    if(ok(ord)){olock=true;os=Array(6).fill('ok');ro();fb.className='fb ok';fb.textContent='✓ Richtig. So entstehen auf jeder Ebene Stoffgemische – die Fraktionen. Diese Beschreibung passt auch zu Aufgabe 2 auf dem Arbeitsblatt.';solved('4b');}
+    else{os=ord.map((v,i)=>v===i||(ord.join().startsWith('0,1,2,4,3')&&(i===3||i===4))?'ok':'bad');ro();fb.className='fb bad';fb.textContent='✗ Noch nicht ganz. Grün steht schon richtig. Geh die Animation links noch einmal durch.';}
+  });
+  ro();
+}
+
+/* ---------- Station 5 ---------- */
+{
+  const sl=$('#pr5');let hit=false;
+  const tb=(p,T0,dS)=>{const T=T0+273.15,dH=dS*T;return 1/(1/T-8.314/dH*Math.log(p/1013))-273.15;};
+  function upd(){
+    const v=+sl.value,p=20*Math.pow(1013/20,v/1000),pr=p>=100?Math.round(p/5)*5:Math.round(p);
+    const t=Math.round(tb(p,500,90)),w=Math.round(tb(p,100,109));
+    $('#pv5').textContent=(v===1000?1013:pr)+' mbar';
+    $('#pn5').textContent=v===1000?'Normaldruck':p>650&&p<760?'etwa wie auf der Zugspitze':p<100?'starker Unterdruck':'Unterdruck';
+    $('#tv5').textContent=t+' °C';$('#mk5').style.left=Math.min(100,t/6)+'%';
+    const vs=$('#vs5');
+    if(t>400){vs.style.color='var(--bad)';vs.textContent='⚠ Zersetzung: Bevor der Rückstand siedet, zerbrechen seine Moleküle.';}
+    else if(t>350){vs.style.color='var(--ink)';vs.textContent='Keine Zersetzung mehr – aber noch heißer als nötig. Senke den Druck weiter.';}
+    else{vs.style.color='var(--ok)';vs.textContent='✓ Geschafft: Der Rückstand siedet schon bei '+t+' °C und zersetzt sich nicht.';if(!hit){hit=true;solved('5a');}}
+    $('#wv5').textContent='Zum Vergleich: Wasser siedet bei diesem Druck bei etwa '+w+' °C.';
+  }
+  sl.addEventListener('input',upd);upd();
+  MC('mc5b','5b',[
+    [1,'Bei niedrigerem Druck sieden die Stoffe bei niedrigeren Temperaturen. So kann man sie destillieren, ohne dass sich die langen Moleküle durch zu starkes Erhitzen zersetzen.','Richtig – das ist der Kern der Vakuumdestillation.'],
+    [0,'Im Vakuum gibt es keinen Sauerstoff, deshalb sieden die Stoffe früher.','Sauerstoff hat mit der Siedetemperatur nichts zu tun. Entscheidend ist der Druck über der Flüssigkeit.'],
+    [0,'Der Unterdruck zieht die langen Moleküle auseinander und macht sie kürzer.','Nein – die Moleküle bleiben unverändert. Moleküle zu verkürzen ist Aufgabe eines anderen Verfahrens (Station 7).']]);
+}
+
+/* ---------- Station 6 ---------- */
+{
+  const D=[['Gase',3,5],['Benzin',16,35],['Petroleum, Kerosin',33,45],['Schmieröl, Bitumen',48,15]];
+  const es=$('#es6');es.addEventListener('input',()=>{$('#ev6').textContent=es.value+' %';});
+  $('#rows6').innerHTML=D.map(d=>`<div class="brow"><span class="nm6">${d[0]}</span><div class="bar d"><i style="width:0" data-w="${d[1]*2}"></i><span>${d[1]} %</span></div><div class="bar b"><i style="width:0" data-w="${d[2]*2}"></i><span>${d[2]} %</span></div></div>`).join('');
+  $('#go6').addEventListener('click',()=>{const v=+es.value,fb=$('#fb6a');
+    $('#lock6').hidden=true;$('#bars6').hidden=false;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#rows6 i').forEach(i=>{i.style.width=i.dataset.w+'%';})));
+    fb.className='fb ok';fb.textContent=`Du hast ${v} % geschätzt. Tatsächlich sind es nur etwa 16 % – gebraucht werden aber 35 %.`+(Math.abs(v-16)<=5?' Sehr gute Schätzung!':'');
+    solved('6a');});
+  $('#chk6b').addEventListener('click',()=>{const cb=$$('#cb6 input'),fb=$('#fb6b');let all=true;
+    cb.forEach(c=>{const ok=c.checked===(c.value==='1');c.parentElement.style.color=ok?'':'var(--bad)';if(!ok)all=false;});
+    fb.className='fb '+(all?'ok':'bad');fb.innerHTML=all?'✓ Richtig. Nur von den schweren Produkten gibt es zu viel – 48 % statt 15 %.':'✗ Vergleiche in jeder Zeile den oberen und den unteren Balken. Rot markiert stimmt noch nicht.'+($('#bars6').hidden?' (Gib zuerst deine Schätzung ab.)':'');
+    if(all)solved('6b');});
+  MC('mc6c','6c',[
+    [1,'Die langkettigen, schweren Bestandteile müssen in kurzkettige Moleküle umgewandelt werden.','Genau – und dieses Verfahren lernst du in Station 7 kennen: das Cracken.'],
+    [0,'Man muss einfach mehr Rohöl destillieren.','Dann hätte man noch mehr überschüssige schwere Produkte. Das Verhältnis bliebe gleich.'],
+    [0,'Man muss das Rohöl im Röhrenofen stärker erhitzen, damit mehr Benzin verdampft.','Die Destillation trennt nur, was im Rohöl steckt. Mehr Hitze erzeugt kein zusätzliches Benzin – die Moleküle würden sich höchstens unkontrolliert zersetzen.']]);
+}
+
+/* ---------- Station 7 ---------- */
+{
+  const svg=$('#ch7'),ks=$('#k7');let n=7,k=2,split=false;
+  function draw(){
+    const dx=44,ox=48,y=92,W=(n-1)*dx+ox*2;svg.setAttribute('viewBox',`0 0 ${W} 180`);
+    const at=(x,yy,h)=>h?`<circle cx="${x}" cy="${yy}" r="7" fill="#f2f2f2" stroke="#8f9aa4" stroke-width="1.5"/>`:`<circle cx="${x}" cy="${yy}" r="12" fill="#3a3f44"/>`;
+    const bd=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8f9aa4" stroke-width="3"/>`;
+    let L='',R='',hits='';
+    for(let i=0;i<n;i++){const x=ox+i*dx,side=i<k;let b=bd(x,y-34,x,y+34),a=at(x,y-34,1)+at(x,y+34,1);
+      if(i===0){b+=bd(x-34,y,x,y);a+=at(x-34,y,1);}if(i===n-1){b+=bd(x,y,x+34,y);a+=at(x+34,y,1);}
+      if(i<n-1&&!(split&&i===k-1))b+=bd(x,y,x+dx,y);
+      a+=at(x,y,0);if(side)L+=b+a;else R+=b+a;
+      if(i<n-1)hits+=`<rect class="hit${i===k-1&&!split?' sel':''}" data-b="${i+1}" x="${x+10}" y="${y-22}" width="${dx-20}" height="44" rx="6"/>`;}
+    const xl=ox+(k-1)*dx,xr=ox+k*dx;
+    const nh=`<g class="nh" style="opacity:${split?1:0}">${bd(xl,y,xl+22,y)}<circle cx="${xl+22}" cy="${y}" r="7" fill="var(--flame)"/></g>`;
+    const nh2=`<g class="nh" style="opacity:${split?1:0}">${bd(xr-22,y,xr,y)}<circle cx="${xr-22}" cy="${y}" r="7" fill="var(--flame)"/></g>`;
+    const h2=split?'':`<g><line x1="${(xl+xr)/2-9}" y1="22" x2="${(xl+xr)/2+9}" y2="22" stroke="#8f9aa4" stroke-width="3"/><circle cx="${(xl+xr)/2-9}" cy="22" r="7" fill="var(--flame)"/><circle cx="${(xl+xr)/2+9}" cy="22" r="7" fill="var(--flame)"/><text x="${(xl+xr)/2+22}" y="27" class="tl">H₂</text></g>`;
+    svg.innerHTML=`<g class="gl" style="transform:translateX(${split?-16:0}px)">${L}${nh}</g><g class="gr" style="transform:translateX(${split?16:0}px)">${R}${nh2}</g>${split?'':hits}${h2}`;
+  }
+  function info(){
+    const f=(c)=>'C'+(c>1?'<sub>'+c+'</sub>':'')+'H<sub>'+(2*c+2)+'</sub>';
+    if(!split){$('#eq7').innerHTML=f(n)+' + H<sub>2</sub> → ?';$('#bal7').textContent='Bruchstelle gewählt: zwischen C-Atom '+k+' und '+(k+1)+'. Tippe auf „Cracken!“.';$('#pr7').innerHTML='';return;}
+    const a=k,b=n-k,same=a===b;
+    $('#eq7').innerHTML=f(n)+' + H<sub>2</sub> → '+(same?'2 '+f(a):f(Math.max(a,b))+' + '+f(Math.min(a,b)));
+    $('#bal7').innerHTML=`Atombilanz – links: ${n} C, ${2*n+4} H · rechts: ${a+b} C, ${2*a+2+2*b+2} H ✓ &nbsp;Rot: die neu angelagerten H-Atome.`;
+    const p=same?[a]:[Math.max(a,b),Math.min(a,b)];
+    $('#pr7').innerHTML='Produkte: '+p.map(c=>`<b>${NM[c]}</b> (Sdp. ${String(BP[c]).replace('-','−')} °C) ${chip(fracOf(c))}`).join(' &nbsp;+&nbsp; ');
+  }
+  function setN(v){n=v;k=Math.max(1,Math.floor(n/2)-1);split=false;ks.max=n-1;ks.value=k;$('#kv7').textContent=k;
+    $$('#ms7 button').forEach(b=>{const on=+b.dataset.n===n;b.classList.toggle('ghost',!on);b.setAttribute('aria-pressed',on);});draw();info();}
+  $('#ms7').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setN(+b.dataset.n);});
+  svg.addEventListener('click',e=>{const h=e.target.closest('.hit');if(!h)return;k=+h.dataset.b;split=false;ks.value=k;$('#kv7').textContent=k;draw();info();});
+  ks.addEventListener('input',()=>{k=+ks.value;split=false;$('#kv7').textContent=k;draw();info();});
+  $('#go7').addEventListener('click',()=>{if(split)return;draw();requestAnimationFrame(()=>requestAnimationFrame(()=>{split=true;
+      const gl=svg.querySelector('.gl'),gr=svg.querySelector('.gr');gl.style.transform='translateX(-16px)';gr.style.transform='translateX(16px)';
+      setTimeout(()=>{draw();info();},RM?0:700);solved('7a');}));});
+  $('#rs7').addEventListener('click',()=>{split=false;draw();info();});
+  setN(7);k=2;ks.value=2;$('#kv7').textContent=2;draw();info();
+  SORT('sort7','7c',[
+    ['Es wird Wasserstoff zugesetzt.','hc'],['An die Bruchstellen lagern sich H-Atome an.','hc'],['Es wird mit Drücken bis zu 200 bar gearbeitet.','hc'],
+    ['Ein Katalysator wird eingesetzt.','b'],['Langkettige Moleküle werden in kurzkettige gespalten.','b'],
+    ['Der staubförmige Katalysator muss ständig gereinigt werden.','fcc'],['Das Verfahren ist kostengünstiger und am weitesten verbreitet.','fcc']],
+    [['hc','Hydrocracken'],['fcc','FCC'],['b','beide']]);
+  MC('mc7d','7d',[
+    [1,'Er setzt die Aktivierungsenergie herab, sodass die Reaktion schon bei niedrigeren Temperaturen abläuft. Nach der Reaktion liegt er unverändert vor.','Richtig – im Diagramm ist der „Berg“ mit Katalysator deutlich niedriger.'],
+    [0,'Er liefert die Energie für die Reaktion und wird dabei verbraucht.','Ein Katalysator liefert keine Energie und wird nicht verbraucht. Er ermöglicht einen Reaktionsweg mit niedrigerer Aktivierungsenergie.'],
+    [0,'Er wird verbraucht – deshalb muss er beim FCC ständig erneuert werden.','Fast: Beim FCC wird der Katalysator nicht verbraucht, sondern durch abgelagerten Kohlenstoff verschmutzt. Er wird gereinigt und wieder eingesetzt.']]);
+}
+
+/* ---------- Station 8 ---------- */
+{
+  SORT('sort8','8a',[
+    ['Rohöl verdampft im Turm und kondensiert auf den Böden.','p'],['Ein Heptan-Molekül wird in Pentan und Ethan gespalten.','c'],
+    ['Der Rückstand wird bei Unterdruck destilliert.','p'],['Salz wird mit Wasser aus dem Rohöl ausgewaschen.','p'],
+    ['Benzin verbrennt im Motor zu Kohlenstoffdioxid und Wasser.','c'],['An die Bruchstellen werden Wasserstoff-Atome angelagert.','c']],
+    [['p','physikalisch'],['c','chemisch']]);
+  MC('mc8b','8b',[
+    [1,'Beim Cracken werden Bindungen in den Molekülen gespalten – es entstehen neue Stoffe mit neuen Eigenschaften. Bei der Destillation bleiben die Moleküle unverändert, nur der Aggregatzustand ändert sich.','Richtig – genau so begründest du es im Heft.'],
+    [0,'Beim Cracken wird es heiß, bei der Destillation nicht.','Auch bei der Destillation ist es sehr heiß (370 °C). Temperatur allein ist kein Kennzeichen einer chemischen Reaktion.'],
+    [0,'Bei der Destillation ändert sich der Aggregatzustand, deshalb ist sie eine chemische Reaktion.','Umgekehrt: Eine Änderung des Aggregatzustands ist ein physikalischer Vorgang.']]);
+  const Q=[
+    ['Was ist eine Fraktion?',['Ein Stoffgemisch aus Stoffen mit ähnlichen Siedetemperaturen','Ein reiner Stoff aus dem Rohöl','Ein Bruchstück eines Moleküls beim Cracken']],
+    ['Wo ist es im Destillationsturm am kühlsten?',['Ganz oben','Ganz unten','In der Mitte']],
+    ['Welche Fraktion wird ganz oben abgezogen?',['Raffineriegase','Benzine','Bitumen']],
+    ['Wofür wird Kerosin vor allem verwendet?',['Als Treibstoff für Flugzeuge','Als Straßenbelag','Als Gas für Feuerzeuge']],
+    ['Warum hat Hexadecan (C₁₆H₃₄) eine höhere Siedetemperatur als Octan (C₈H₁₈)?',['Zwischen den längeren Molekülen wirken stärkere Van-der-Waals-Kräfte','Hexadecan enthält mehr Sauerstoff','Octan-Moleküle zerfallen beim Erhitzen']],
+    ['Wozu dient der Röhrenofen?',['Er erhitzt das Rohöl auf ca. 370 °C, sodass ein großer Teil verdampft','Er entsalzt das Rohöl','Er spaltet lange Moleküle in kurze']],
+    ['Welche Aufgabe hat die glockenförmige Abdeckung?',['Sie lenkt den Dampf durch die Flüssigkeit auf dem Boden','Sie lässt Flüssigkeit zum unteren Boden ablaufen','Sie heizt den Dampf noch einmal auf']],
+    ['Warum destilliert man den Rückstand bei Unterdruck?',['Damit die Stoffe bei niedrigeren Temperaturen sieden und sich nicht zersetzen','Damit kein Sauerstoff im Turm ist','Damit die Moleküle kürzer werden']],
+    ['Welche Gleichung beschreibt ein Hydrocracken richtig?',['C₇H₁₆ + H₂ → C₅H₁₂ + C₂H₆','C₇H₁₆ → C₅H₁₂ + C₂H₆','C₇H₁₆ + H₂ → C₅H₁₀ + C₂H₆']],
+    ['Warum wird in Raffinerien gecrackt?',['Die Destillation liefert zu wenig kurzkettige Produkte wie Benzin','Rohöl enthält zu viel Salz','Die Gase würden sonst explodieren']]];
+  const qz=$('#quiz');let qi=0,sc=0,cur=null;
+  function show(){
+    if(qi>=Q.length){
+      S.quiz=sc;S.qdate=new Date().toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});save();solved('8c');
+      qz.innerHTML=`<p class="qh"><span>Ergebnis</span></p><p class="score">${sc} von ${Q.length}</p><p>${sc>=9?'Hervorragend – du bist bereit für die Leitwarte.':sc>=7?'Gut gemacht. Schau dir die Fragen, die du falsch hattest, noch einmal an.':'Wiederhole die Stationen, bei denen du unsicher warst, und mach den Test noch einmal.'}</p><button class="btn ghost" id="qre">Test wiederholen</button>`;
+      $('#qre').addEventListener('click',()=>{qi=0;sc=0;show();});return;}
+    const q=Q[qi];cur=shuffle(q[1].map((t,i)=>[t,i===0]));
+    qz.innerHTML=`<p class="qh"><span>Frage ${qi+1} von ${Q.length}</span><span>${sc} richtig</span></p><p class="qq">${q[0]}</p>`+cur.map((o,i)=>`<button class="opt" data-i="${i}">${o[0]}</button>`).join('')+'<p class="fb" aria-live="polite"></p><div class="line" id="qn"></div>';
+  }
+  qz.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||qz.dataset.ans)return;qz.dataset.ans=1;const o=cur[+b.dataset.i],fb=qz.querySelector('.fb');
+    if(o[1]){sc++;b.classList.add('ok');fb.className='fb ok';fb.textContent='✓ Richtig.';}
+    else{b.classList.add('bad');$$('.opt',qz).forEach((x,i)=>{if(cur[i][1])x.classList.add('ok');});fb.className='fb bad';fb.textContent='✗ Leider falsch – die richtige Antwort ist grün markiert.';}
+    const nb=document.createElement('button');nb.className='btn';nb.textContent=qi<Q.length-1?'Nächste Frage →':'Ergebnis anzeigen';
+    nb.addEventListener('click',()=>{delete qz.dataset.ans;qi++;show();});$('#qn').appendChild(nb);nb.focus();});
+  show();
+}
+
+/* ---------- Hefteintrag / Protokoll ---------- */
+const TITLES=['Rohöl','Siedetemperatur','Destillationsturm','Glockenboden','Vakuumdestillation','Angebot und Bedarf','Cracken','Abschlusstest'];
+function proto(){
+  $('#plist').innerHTML=TITLES.map((t,i)=>`<li><b>${S.done[i+1]?'✓':'○'}</b>${i+1} · ${t}</li>`).join('');
+  $('#pq').textContent=S.quiz===null||S.quiz===undefined?'noch offen':S.quiz+' von 10 Punkten';
+  $('#pdate').textContent=S.qdate?'Test abgeschlossen am '+S.qdate:'';
+}
+const nm=$('#nm'),nm2=$('#nm2');nm.value=nm2.value=S.name||'';
+[nm,nm2].forEach(x=>x.addEventListener('input',()=>{S.name=x.value.slice(0,60);(x===nm?nm2:nm).value=S.name;save();}));
+$('#rst').addEventListener('click',()=>{$('#cf').classList.add('on');});
+$('#cfn').addEventListener('click',()=>{$('#cf').classList.remove('on');});
+$('#cfy').addEventListener('click',()=>{S={name:'',done:{},quiz:null,qdate:''};try{localStorage.removeItem(KEY)}catch(e){}location.hash='#start';location.reload();});
+
+/* ---------- Navigation ---------- */
+const VIEWS=['start','station-1','station-2','station-3','station-4','station-5','station-6','station-7','station-8','heft'];
+function route(){
+  let h=location.hash.slice(1);if(!VIEWS.includes(h))h='start';
+  VIEWS.forEach(v=>{document.getElementById(v).hidden=v!==h;});
+  $$('#steps a').forEach(a=>{if(a.dataset.v===h){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'});}else a.removeAttribute('aria-current');});
+  if(h==='heft')proto();
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+for(let i=1;i<=8;i++)status(i);
+nav();route();
+}
+</script>
+</body>
+</html>
